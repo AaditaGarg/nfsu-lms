@@ -1,0 +1,257 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  NFSU LMS - Design System
+  Institutional Swiss-modernist direction. Navy (#1E3A5F) authority + academic
+  gold (#A16207) accent, light-first with a full dark theme. Semantic tokens only
+  - components never reference raw hex.
+*/
+
+:root {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "EB Garamond", ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", monospace;
+
+  --font-size: 16px;
+  --radius: 0.5rem;
+
+  /* --- Light theme --- */
+  --background: #f7f9fc;
+  --foreground: #0f1b2d;
+
+  --card: #ffffff;
+  --card-foreground: #0f1b2d;
+  --popover: #ffffff;
+  --popover-foreground: #0f1b2d;
+
+  --primary: #1e3a5f; /* institutional navy */
+  --primary-foreground: #ffffff;
+  --primary-hover: #17304f;
+
+  --secondary: #eaf0f7;
+  --secondary-foreground: #1e3a5f;
+
+  --muted: #eef2f7;
+  --muted-foreground: #5a6b82;
+
+  --accent: #eaf0f7; /* neutral hover surface */
+  --accent-foreground: #1e3a5f;
+
+  --gold: #a16207; /* academic gold */
+  --gold-foreground: #ffffff;
+  --gold-soft: #fbf3e0; /* gold tint surface */
+  --gold-soft-foreground: #7a4a05;
+
+  --success: #15803d;
+  --success-foreground: #ffffff;
+  --success-soft: #e7f5ec;
+  --warning: #b45309;
+  --warning-foreground: #ffffff;
+  --warning-soft: #fdf2e3;
+  --info: #1d4ed8;
+  --info-foreground: #ffffff;
+  --info-soft: #e8eefc;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --destructive-soft: #fdeaea;
+
+  --border: #dee5ef;
+  --input: #dee5ef;
+  --input-background: #ffffff;
+  --switch-background: #cbd5e1;
+  --ring: #1e3a5f;
+
+  /* Data visualization */
+  --chart-1: #1e3a5f;
+  --chart-2: #a16207;
+  --chart-3: #0e7490;
+  --chart-4: #2563eb;
+  --chart-5: #7c3aed;
+  --chart-6: #64748b;
+
+  /* Institutional navy sidebar (dashboards / admin) */
+  --sidebar: #12253b;
+  --sidebar-foreground: #c7d3e3;
+  --sidebar-primary: #d4a72c;
+  --sidebar-primary-foreground: #0f1b2d;
+  --sidebar-accent: #1b3454;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #23405f;
+  --sidebar-ring: #a16207;
+}
+
+.dark {
+  --background: #0b1220;
+  --foreground: #e6ebf2;
+
+  --card: #121b2c;
+  --card-foreground: #e6ebf2;
+  --popover: #121b2c;
+  --popover-foreground: #e6ebf2;
+
+  --primary: #5a8ac0;
+  --primary-foreground: #07101c;
+  --primary-hover: #6b98c9;
+
+  --secondary: #1c2a42;
+  --secondary-foreground: #e6ebf2;
+
+  --muted: #182238;
+  --muted-foreground: #93a2b8;
+
+  --accent: #1c2a42;
+  --accent-foreground: #e6ebf2;
+
+  --gold: #d4a72c;
+  --gold-foreground: #1a1400;
+  --gold-soft: #2a2410;
+  --gold-soft-foreground: #e8c765;
+
+  --success: #34d399;
+  --success-foreground: #07130c;
+  --success-soft: #10241a;
+  --warning: #fbbf24;
+  --warning-foreground: #1a1200;
+  --warning-soft: #251b06;
+  --info: #60a5fa;
+  --info-foreground: #05122a;
+  --info-soft: #101d33;
+  --destructive: #f87171;
+  --destructive-foreground: #1a0505;
+  --destructive-soft: #2a1111;
+
+  --border: #24314b;
+  --input: #2a3852;
+  --input-background: #121b2c;
+  --switch-background: #33415c;
+  --ring: #5a8ac0;
+
+  --chart-1: #5a8ac0;
+  --chart-2: #d4a72c;
+  --chart-3: #22d3ee;
+  --chart-4: #60a5fa;
+  --chart-5: #a78bfa;
+  --chart-6: #94a3b8;
+
+  --sidebar: #0c1626;
+  --sidebar-foreground: #afc0d6;
+  --sidebar-primary: #d4a72c;
+  --sidebar-primary-foreground: #0f1b2d;
+  --sidebar-accent: #17253c;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #1e3050;
+  --sidebar-ring: #d4a72c;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    font-size: var(--font-size);
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Tabular figures for money, timers, scores, tables */
+  .tabular-nums,
+  th,
+  td,
+  time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--gold) 26%, transparent);
+    color: var(--foreground);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Serif display for marketing headlines & certificates */
+  .font-display {
+    font-family: var(--font-serif);
+    letter-spacing: -0.005em;
+  }
+
+  /* A restrained institutional divider used above section eyebrows */
+  .rule-gold::before {
+    content: "";
+    display: inline-block;
+    width: 2rem;
+    height: 2px;
+    background: var(--gold);
+    vertical-align: middle;
+    margin-right: 0.625rem;
+  }
+
+  /* Subtle grid backdrop for hero / institutional sections */
+  .bg-grid {
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--primary) 6%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--primary) 6%, transparent) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+}
+
+@layer utilities {
+  .transition-base {
+    transition: color 0.2s, background-color 0.2s, border-color 0.2s,
+      box-shadow 0.2s, opacity 0.2s, transform 0.2s;
+  }
+}
+
+/* Scrollbar - quiet and on-brand */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--muted-foreground) 35%, transparent);
+  border-radius: 999px;
+  border: 3px solid var(--background);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--muted-foreground) 55%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

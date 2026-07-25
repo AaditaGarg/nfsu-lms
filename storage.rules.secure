@@ -1,0 +1,67 @@
+rules_version = '2';
+
+// ===============================================================
+// NFSU LMS — Cloud Storage Security Rules  (PROTOTYPE — review before launch)
+// ===============================================================
+// Default deny. Uploads are owner-scoped and size/type limited. Certificate
+// PDFs and paid media are not world-readable. Adaptive video is served by an
+// external provider (signed playback), not from this bucket.
+// ===============================================================
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() { return request.auth != null; }
+    function isAdmin() { return isSignedIn() && request.auth.token.admin == true; }
+    function isStaffOrInstructor() {
+      return isSignedIn() && ('roles' in request.auth.token) &&
+        (('instructor' in request.auth.token.roles) || ('staff' in request.auth.token.roles) || isAdmin());
+    }
+    function isOwner(uid) { return isSignedIn() && request.auth.uid == uid; }
+    function underSize(mb) { return request.resource.size < mb * 1024 * 1024; }
+    function isImage() { return request.resource.contentType.matches('image/.*'); }
+    function isAllowedDoc() {
+      return request.resource.contentType.matches('image/.*')
+        || request.resource.contentType.matches('application/pdf')
+        || request.resource.contentType.matches('application/zip')
+        || request.resource.contentType.matches('text/.*');
+    }
+
+    // Public branding / marketing assets.
+    match /public/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Profile avatars — public read, owner write, images ≤ 5MB.
+    match /users/{uid}/avatar/{file} {
+      allow read: if true;
+      allow write: if isOwner(uid) && isImage() && underSize(5);
+    }
+
+    // Learner uploads: assignment/exam/event work. Owner + graders read; owner
+    // writes into their own folder; ≤ 50MB; safe types only.
+    match /uploads/{uid}/{allPaths=**} {
+      allow read: if isOwner(uid) || isStaffOrInstructor();
+      allow write: if isOwner(uid) && isAllowedDoc() && underSize(50);
+    }
+
+    // Course media & resources — authored by owner/instructor/admin. Read is
+    // gated in the app; large protected video should use the external provider.
+    match /courses/{courseId}/{allPaths=**} {
+      allow read: if isSignedIn();
+      allow write: if isStaffOrInstructor() && underSize(500);
+    }
+
+    // Generated certificate PDFs — read by owner/admin; written by Functions only.
+    match /certificates/{uid}/{file} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if false;
+    }
+
+    // Everything else denied.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

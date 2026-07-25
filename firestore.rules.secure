@@ -1,0 +1,307 @@
+rules_version = '2';
+
+// ===============================================================
+// NFSU LMS — Firestore Security Rules  (PROTOTYPE — review before launch)
+// ===============================================================
+//
+// Principles:
+//   • Default deny. Every collection is explicitly allowed.
+//   • Authorization source of truth = Auth custom claims:
+//       request.auth.token.admin  : bool
+//       request.auth.token.roles  : list<string>  (e.g. ["learner","instructor"])
+//     Claims are set only by Cloud Functions (Admin SDK). Users can NEVER
+//     grant themselves a role by writing to their profile document.
+//   • Money, grades, and certificates are written ONLY by Cloud Functions.
+//     The Admin SDK bypasses these rules; all client writes are denied.
+//   • PII (users) is readable only by its owner and admins.
+//
+// This is a solid prototype. Before a broad launch it must be hardened and
+// each collection's field-level validation reviewed against the final schema.
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------------- Helpers ----------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.admin == true;
+    }
+    function roles() {
+      return isSignedIn() && 'roles' in request.auth.token
+        ? request.auth.token.roles : [];
+    }
+    function hasRole(r) {
+      return r in roles();
+    }
+    function isInstructor() {
+      return hasRole('instructor') || isAdmin();
+    }
+    function isStaff() {
+      return hasRole('staff') || isAdmin();
+    }
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+    function incoming() { return request.resource.data; }
+    function current() { return resource.data; }
+    // True if none of the given fields are being changed by this write.
+    function unchanged(fields) {
+      return !incoming().diff(current()).affectedKeys().hasAny(fields);
+    }
+    function isEnrolled(courseId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/enrollments/$(request.auth.uid + '_' + courseId));
+    }
+
+    // ---------------- Users (PII) ----------------
+    // Owner reads/writes own profile; admins read all. Role/permission fields
+    // are immutable from the client — only Functions may change them.
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+
+      allow create: if isOwner(uid)
+        && incoming().keys().hasOnly(['email','displayName','photoURL','roles','campusId','createdAt','updatedAt','bio'])
+        && incoming().displayName is string && incoming().displayName.size() <= 80
+        && incoming().email is string && incoming().email.size() <= 200
+        // A self-created profile may only be a plain learner.
+        && incoming().roles == ['learner'];
+
+      allow update: if (isOwner(uid) || isAdmin())
+        && (isAdmin() || unchanged(['roles','permissions','email']))
+        && (isAdmin() || (incoming().displayName is string && incoming().displayName.size() <= 80));
+
+      allow delete: if isAdmin();
+    }
+
+    // Public, non-sensitive profile projection (name/avatar/bio only).
+    match /users_public/{uid} {
+      allow read: if true;
+      allow write: if isAdmin(); // written by a Function mirror in practice
+    }
+
+    // ---------------- Campuses / settings / coupons ----------------
+    match /campuses/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /settings/{id} {
+      allow read: if true;                 // public branding/config
+      allow write: if isAdmin();
+    }
+    match /coupons/{code} {
+      allow read: if isStaff();            // validated server-side at checkout
+      allow write: if isStaff();
+    }
+
+    // ---------------- Catalog: courses + content ----------------
+    match /courses/{courseId} {
+      allow read: if current().status == 'published' || isAdmin()
+        || (isSignedIn() && current().ownerUid == request.auth.uid);
+      allow create: if isInstructor()
+        && incoming().ownerUid == request.auth.uid
+        && incoming().status in ['draft'];
+      allow update: if isAdmin()
+        || (isInstructor() && current().ownerUid == request.auth.uid
+            // Instructors cannot self-publish; approval is an admin action.
+            && (unchanged(['status','ownerUid']) || incoming().status == 'in_review'));
+      allow delete: if isAdmin();
+
+      // Sections & lectures. Free-preview lectures and published metadata are
+      // public; full content requires enrolment (or owner/admin).
+      match /sections/{sectionId} {
+        allow read: if get(/databases/$(database)/documents/courses/$(courseId)).data.status == 'published'
+          || isAdmin()
+          || get(/databases/$(database)/documents/courses/$(courseId)).data.ownerUid == request.auth.uid;
+        allow write: if isAdmin()
+          || (isInstructor() && get(/databases/$(database)/documents/courses/$(courseId)).data.ownerUid == request.auth.uid);
+      }
+      match /lectures/{lectureId} {
+        allow read: if isAdmin()
+          || get(/databases/$(database)/documents/courses/$(courseId)).data.ownerUid == request.auth.uid
+          || current().freePreview == true
+          || isEnrolled(courseId);
+        allow write: if isAdmin()
+          || (isInstructor() && get(/databases/$(database)/documents/courses/$(courseId)).data.ownerUid == request.auth.uid);
+      }
+    }
+
+    // Reviews — enrolled learners may write their own; anyone may read.
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isSignedIn()
+        && incoming().uid == request.auth.uid
+        && incoming().rating is int && incoming().rating >= 1 && incoming().rating <= 5
+        && incoming().body is string && incoming().body.size() <= 2000
+        && isEnrolled(incoming().courseId);
+      allow update: if isSignedIn() && current().uid == request.auth.uid
+        && unchanged(['uid','courseId','createdAt'])
+        && incoming().rating is int && incoming().rating >= 1 && incoming().rating <= 5;
+      allow delete: if isAdmin() || (isSignedIn() && current().uid == request.auth.uid);
+    }
+
+    // ---------------- Enrolments & progress ----------------
+    // Enrolment is GRANTED BY A FUNCTION after verified payment (or admin) —
+    // never created by the client. Owners can read their own.
+    match /enrollments/{id} {
+      allow read: if isAdmin() || (isSignedIn() && current().uid == request.auth.uid);
+      allow write: if false; // Cloud Functions / Admin SDK only
+    }
+    match /progress/{id} {
+      // A learner may record their own lecture progress.
+      allow read: if isAdmin() || (isSignedIn() && current().uid == request.auth.uid);
+      allow create, update: if isSignedIn() && incoming().uid == request.auth.uid
+        && incoming().courseId is string;
+      allow delete: if isAdmin();
+    }
+
+    // ---------------- Question bank & exams ----------------
+    // Question keys/rubrics must not leak to learners — read restricted to
+    // authors/staff. Exams are configured by instructors/admins.
+    match /questions/{id} {
+      allow read: if isInstructor() || isStaff();
+      allow create: if isInstructor() && incoming().ownerUid == request.auth.uid;
+      allow update: if isAdmin() || (isInstructor() && current().ownerUid == request.auth.uid);
+      allow delete: if isAdmin() || (isInstructor() && current().ownerUid == request.auth.uid);
+    }
+    match /exams/{id} {
+      allow read: if isSignedIn(); // exam config (not answer keys) is readable
+      allow create: if isInstructor() && incoming().ownerUid == request.auth.uid;
+      allow update: if isAdmin() || (isInstructor() && current().ownerUid == request.auth.uid);
+      allow delete: if isAdmin() || (isInstructor() && current().ownerUid == request.auth.uid);
+    }
+
+    // Exam attempts: a learner owns their attempt and may autosave answers, but
+    // may NOT write graded fields — those are set by the grading Function.
+    match /examAttempts/{attemptId} {
+      allow read: if isAdmin() || isInstructor()
+        || (isSignedIn() && current().uid == request.auth.uid);
+      allow create: if isSignedIn() && incoming().uid == request.auth.uid
+        && !('score' in incoming()) && !('passed' in incoming())
+        && !('certificateId' in incoming()) && incoming().status == 'in_progress';
+      allow update: if isSignedIn() && current().uid == request.auth.uid
+        && current().status == 'in_progress'
+        // Learner may only touch answers/flags/status(submit) — never grades.
+        && unchanged(['uid','examId','score','passed','gradedAt','certificateId','startedAt'])
+        && incoming().status in ['in_progress','submitted'];
+      allow delete: if isAdmin();
+
+      match /answers/{answerId} {
+        allow read: if isAdmin() || isInstructor()
+          || get(/databases/$(database)/documents/examAttempts/$(attemptId)).data.uid == request.auth.uid;
+        allow write: if get(/databases/$(database)/documents/examAttempts/$(attemptId)).data.uid == request.auth.uid
+          && get(/databases/$(database)/documents/examAttempts/$(attemptId)).data.status == 'in_progress';
+      }
+    }
+
+    // ---------------- Money: orders, payments, earnings, payouts ----------------
+    // Read-your-own where relevant; ALL writes go through Cloud Functions.
+    match /orders/{id} {
+      allow read: if isAdmin() || isStaff() || (isSignedIn() && current().uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /payments/{id} {
+      allow read: if isAdmin() || isStaff();
+      allow write: if false;
+    }
+    match /earnings/{id} {
+      allow read: if isAdmin() || isStaff()
+        || (isSignedIn() && current().instructorUid == request.auth.uid);
+      allow write: if false;
+    }
+    match /payouts/{id} {
+      allow read: if isAdmin() || isStaff()
+        || (isSignedIn() && current().instructorUid == request.auth.uid);
+      allow write: if false;
+    }
+
+    // ---------------- Certificates ----------------
+    // Issued/revoked only by Functions. Public verification uses a separate,
+    // non-PII projection collection.
+    match /certificates/{id} {
+      allow read: if isAdmin() || (isSignedIn() && current().uid == request.auth.uid);
+      allow write: if false;
+    }
+    match /certificates_public/{id} {
+      allow read: if true;   // public verification (holder name, course, status)
+      allow write: if false;
+    }
+
+    // ---------------- Cohorts (offline) ----------------
+    match /cohorts/{cohortId} {
+      allow read: if isAdmin()
+        || (isSignedIn() && current().instructorUids.hasAny([request.auth.uid]))
+        || (isSignedIn() && current().memberUids.hasAny([request.auth.uid]));
+      allow write: if isAdmin() || isInstructor();
+
+      match /{sub=**} {
+        allow read: if isAdmin()
+          || get(/databases/$(database)/documents/cohorts/$(cohortId)).data.memberUids.hasAny([request.auth.uid])
+          || get(/databases/$(database)/documents/cohorts/$(cohortId)).data.instructorUids.hasAny([request.auth.uid]);
+        allow write: if isAdmin()
+          || get(/databases/$(database)/documents/cohorts/$(cohortId)).data.instructorUids.hasAny([request.auth.uid]);
+      }
+    }
+
+    // Submissions — student writes own; instructor/admin grade (grade fields
+    // hardened server-side in a later pass).
+    match /submissions/{id} {
+      allow read: if isAdmin() || isInstructor()
+        || (isSignedIn() && current().uid == request.auth.uid);
+      allow create: if isSignedIn() && incoming().uid == request.auth.uid && !('grade' in incoming());
+      allow update: if isAdmin() || isInstructor()
+        || (isSignedIn() && current().uid == request.auth.uid && unchanged(['grade','gradedBy','gradedAt']));
+      allow delete: if isAdmin();
+    }
+
+    // ---------------- Events / CTF ----------------
+    match /events/{eventId} {
+      allow read: if current().status in ['published','registration','screening','live','results']
+        || isAdmin() || isStaff();
+      allow write: if isAdmin() || isStaff();
+
+      match /problemStatements/{pid} {
+        // Released problems visible only to selected teams (enforced server-side
+        // in practice); organisers manage them.
+        allow read: if isAdmin() || isStaff() || isSignedIn();
+        allow write: if isAdmin() || isStaff();
+      }
+    }
+    match /registrations/{id} {
+      allow read: if isAdmin() || isStaff()
+        || (isSignedIn() && current().uid == request.auth.uid);
+      // Paid registrations are finalised by a Function; free ones may be created
+      // by the registrant. Selection status is not client-writable.
+      allow create: if isSignedIn() && incoming().uid == request.auth.uid
+        && !('selected' in incoming()) && !('paid' in incoming());
+      allow update: if isAdmin() || isStaff();
+      allow delete: if isAdmin();
+    }
+    match /eventSubmissions/{id} {
+      allow read: if isAdmin() || isStaff()
+        || (isSignedIn() && current().teamUids.hasAny([request.auth.uid]));
+      allow create, update: if isSignedIn() && incoming().teamUids.hasAny([request.auth.uid])
+        && !('score' in incoming());
+      allow delete: if isAdmin();
+    }
+
+    // ---------------- Notifications & audit ----------------
+    match /notifications/{id} {
+      allow read: if isSignedIn() && current().uid == request.auth.uid;
+      allow update: if isSignedIn() && current().uid == request.auth.uid
+        && unchanged(['uid','title','body','createdAt','type']); // only mark-read
+      allow create, delete: if false; // Functions only
+    }
+    match /auditLogs/{id} {
+      allow read: if isAdmin();
+      allow write: if false; // Functions only — immutable trail
+    }
+
+    // Explicit catch-all deny.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
