@@ -3,7 +3,8 @@
  * identical to quizzes/assignments) and adds config: pass threshold, timer,
  * attempts, availability, and per-exam integrity controls.
  */
-import { QTYPE } from "@/features/assessment/questionTypes";
+import { QTYPE, isObjective } from "@/features/assessment/questionTypes";
+import { courseById } from "./seed";
 
 const DFIR_EXAM_QUESTIONS = [
   {
@@ -99,7 +100,25 @@ export function hydrateExams(exams) {
 }
 
 export function examForCourse(courseId) {
-  return EXAMS.find((e) => e.courseId === courseId);
+  return EXAMS.find((e) => e.courseId === courseId) || generatedExam(courseId);
+}
+
+// Sample final exam for courses without an authored one (like the generated
+// outlines in courseContent.js). Objective questions only, so it grades offline.
+function generatedExam(courseId) {
+  const course = courseById(courseId);
+  if (!course) return undefined;
+  return {
+    id: `exam-${courseId}`,
+    courseId,
+    title: `${course.title} - Final Examination (sample questions)`,
+    durationMins: 20,
+    passThreshold: 60,
+    attemptsAllowed: 2,
+    holdForReview: false,
+    integrity: { fullscreen: false, tabSwitchDetection: true, copyPasteBlock: true, shuffleQuestions: true, singleAttemptPerWindow: true },
+    questions: DFIR_EXAM_QUESTIONS.filter((q) => isObjective(q.type)),
+  };
 }
 export function examById(id) {
   return EXAMS.find((e) => e.id === id);

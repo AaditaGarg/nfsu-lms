@@ -48,6 +48,12 @@ import { AuditLog } from "@/features/admin/AuditLog";
 import { AdminSettings } from "@/features/admin/AdminSettings";
 import { NotFound } from "@/features/misc/NotFound";
 import { Placeholder } from "@/features/misc/Placeholder";
+import { ApplicationForm } from "@/features/application/ApplicationForm";
+import { VerifyIdentity } from "@/features/application/VerifyIdentity";
+import { EnrolPayment } from "@/features/application/EnrolPayment";
+import { MyApplications } from "@/features/application/MyApplications";
+import { ApplicationStatus } from "@/features/application/ApplicationStatus";
+import { ApplicationReview } from "@/features/admin/ApplicationReview";
 
 function Root() {
   return (
@@ -104,6 +110,8 @@ export const router = createBrowserRouter([
             children: [
               { path: "dashboard", element: <LearnerDashboard /> },
               { path: "dashboard/courses", element: <MyCourses /> },
+              { path: "dashboard/applications", element: <MyApplications /> },
+              { path: "dashboard/applications/:id", element: <ApplicationStatus /> },
               { path: "dashboard/exams", element: <ExamsHub /> },
               { path: "dashboard/certificates", element: <MyCertificates /> },
               { path: "dashboard/cohort", element: <CohortView /> },
@@ -114,6 +122,9 @@ export const router = createBrowserRouter([
             ],
           },
           { path: "checkout/:slug", element: <Checkout /> },
+          { path: "apply/:slug", element: <ApplicationForm /> },
+          { path: "application/:id/verify", element: <VerifyIdentity /> },
+          { path: "application/:id/enrol", element: <EnrolPayment /> },
           { path: "learn/:slug", element: <CoursePlayer /> },
           { path: "exam/:courseId", element: <ExamRunner /> },
           { path: "certificate/:id", element: <CertificateView /> },
@@ -151,6 +162,7 @@ export const router = createBrowserRouter([
             children: [
               { path: "admin", element: <AdminOverview /> },
               { path: "admin/finance", element: <PayoutLedger /> },
+              { path: "admin/applications", element: <ApplicationReview /> },
               { path: "admin/users", element: <UserManagement /> },
               { path: "admin/courses", element: <CourseModeration /> },
               { path: "admin/coupons", element: <Coupons /> },

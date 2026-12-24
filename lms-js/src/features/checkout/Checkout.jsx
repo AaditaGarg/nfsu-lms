@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, useNavigate, Link, Navigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Loader2, ShieldCheck, Lock, ChevronLeft, BadgeCheck } from "lucide-react";
 import { courseBySlug } from "@/data/seed";
@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/context/AuthContext";
-import { enroll } from "@/lib/learningStore";
+import { enroll, isEnrolled } from "@/lib/learningStore";
+import { applicationFor, STATUS } from "@/lib/applicationStore";
+import { REQUIRE_APPLICATION } from "@/data/programs";
 import { createOrder, openCheckout, verifyPayment, paymentsConfigured } from "@/lib/adapters/payments";
 import { formatMoney } from "@/lib/format";
 import { NotFound } from "@/features/misc/NotFound";
@@ -22,6 +24,14 @@ export function Checkout() {
   const [processing, setProcessing] = useState(false);
 
   if (!course) return <NotFound />;
+  // Admission is by application: route into the flow (approved applicants
+  // enrol on the application's simulated enrolment step).
+  if (REQUIRE_APPLICATION) {
+    const app = applicationFor(user?.uid, course.id);
+    const to = isEnrolled(user?.uid, course.id) ? `/learn/${course.slug}`
+      : app?.status === STATUS.APPROVED ? `/application/${app.id}/enrol` : `/apply/${course.slug}`;
+    return <Navigate to={to} replace />;
+  }
   const total = course.price; // server prices this authoritatively; tax-inclusive
 
   async function handlePay() {

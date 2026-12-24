@@ -1,4 +1,4 @@
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import {
   Star, Users, Globe, CheckCircle2, PlayCircle,
   ChevronRight, ShieldCheck, Signal,
@@ -11,26 +11,21 @@ import { NotFound } from "@/features/misc/NotFound";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { useAuth } from "@/context/AuthContext";
-import { isEnrolled, useLearningStore } from "@/lib/learningStore";
-import { formatMoney, formatCompact, formatDuration, formatDate } from "@/lib/format";
+import { ApplyAction } from "@/components/application/ApplyAction";
+import { ProgramEligibility } from "@/components/application/ProgramEligibility";
+import { formatCompact, formatDuration } from "@/lib/format";
 import { initials } from "@/lib/utils";
 
 export function CourseDetail() {
   const { slug } = useParams();
-  const navigate = useNavigate();
-  const { user } = useAuth();
-  useLearningStore(); // re-render on enrolment change
   const course = courseBySlug(slug);
   if (!course) return <NotFound />;
 
   const content = getCourseContent(course.id);
   const totals = courseTotals(content);
   const category = categoryById(course.categoryId);
-  const enrolled = isEnrolled(user?.uid, course.id);
 
   return (
     <div>
@@ -74,6 +69,8 @@ export function CourseDetail() {
               ))}
             </ul>
           </Card>
+
+          <ProgramEligibility course={course} />
 
           {/* Curriculum */}
           <section>
@@ -201,32 +198,7 @@ export function CourseDetail() {
                 </span>
               </Link>
               <div className="p-5">
-                {!enrolled && (
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-display text-3xl font-semibold tracking-tight tabular-nums">{formatMoney(course.price)}</span>
-                    {course.priceOriginal > course.price && (
-                      <>
-                        <span className="text-muted-foreground line-through tabular-nums">{formatMoney(course.priceOriginal)}</span>
-                        <Badge variant="gold" className="ml-auto">
-                          {Math.round((1 - course.price / course.priceOriginal) * 100)}% off
-                        </Badge>
-                      </>
-                    )}
-                  </div>
-                )}
-
-                <div className="mt-4">
-                  {enrolled ? (
-                    <Button className="w-full" size="lg" onClick={() => navigate(`/learn/${course.slug}`)}>
-                      <PlayCircle className="size-4" /> Go to course
-                    </Button>
-                  ) : (
-                    <Button className="w-full" size="lg" onClick={() => navigate(`/checkout/${course.slug}`)}>
-                      Enrol now
-                    </Button>
-                  )}
-                </div>
-                <p className="mt-2 text-center text-xs text-muted-foreground">30-day refund policy</p>
+                <ApplyAction course={course} />
 
                 <Separator className="my-5" />
                 <p className="text-sm font-medium">This course includes</p>

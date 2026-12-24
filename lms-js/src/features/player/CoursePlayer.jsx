@@ -20,6 +20,10 @@ import {
   progressPct, useLearningStore,
 } from "@/lib/learningStore";
 import { formatDuration } from "@/lib/format";
+import { toast } from "sonner";
+import { activeApplication, lockedLectureIds, recordQuizScore, useApplications } from "@/lib/applicationStore";
+import { QUIZ_PASS_MARK } from "@/data/programs";
+import { ApplicationStepper } from "@/components/application/ApplicationStepper";
 import { cn } from "@/components/ui/utils";
 
 export function CoursePlayer() {
@@ -28,6 +32,7 @@ export function CoursePlayer() {
   const navigate = useNavigate();
   const { user } = useAuth();
   useLearningStore();
+  useApplications();
   const [drawer, setDrawer] = useState(false);
   const [codingAnswer, setCodingAnswer] = useState("");
 
@@ -42,7 +47,13 @@ export function CoursePlayer() {
   const activeId = params.get("lecture") || progress.lastLectureId || lectures[0]?.id;
   const active = lectures.find((l) => l.id === activeId) || lectures[0];
   const activeIndex = lectures.findIndex((l) => l.id === active?.id);
-  const canView = Boolean(enrolled || active?.freePreview);
+  // Joined through an application: lessons open in order, and a module's quiz
+  // must be passed before the next module unlocks.
+  const app = course ? activeApplication(user?.uid, course.id) : null;
+  const locked = app ? lockedLectureIds(lectures, completed) : new Set();
+  const moduleLocked = locked.has(active?.id);
+  const resumeId = lectures.find((l) => !completed.has(l.id))?.id;
+  const canView = Boolean(enrolled || active?.freePreview) && !moduleLocked;
   const pct = progressPct(lectures.length, completed.size);
 
   useEffect(() => {
@@ -71,6 +82,17 @@ export function CoursePlayer() {
     const next = lectures[activeIndex + 1];
     if (next) goTo(next.id);
   }
+  function quizDone(score) {
+    if (app) {
+      recordQuizScore(app.id, active.id, score.pct);
+      if (score.pct < QUIZ_PASS_MARK) {
+        toast.error(`You scored ${score.pct}%`, { description: `Score ${QUIZ_PASS_MARK}% or more to unlock the next module. Review the answers and try again.` });
+        return;
+      }
+      toast.success(`Quiz passed - ${score.pct}%`, { description: "The next lesson is unlocked." });
+    }
+    complete();
+  }
 
   const prev = lectures[activeIndex - 1];
   const next = lectures[activeIndex + 1];
@@ -82,6 +104,7 @@ export function CoursePlayer() {
       activeId={active.id}
       completed={completed}
       enrolled={enrolled}
+      locked={locked}
       onSelect={goTo}
     />
   );
@@ -131,6 +154,7 @@ export function CoursePlayer() {
 
         {/* Content */}
         <main className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6 lg:py-8">
+          {app && <ApplicationStepper app={app} course={course} hideAction className="mb-6" />}
           <div className="mb-4 flex items-center gap-2 text-xs text-muted-foreground">
             <span>{active.sectionTitle}</span>
             <Badge variant="outline">{lectureMeta(active.type).label}</Badge>
@@ -138,10 +162,17 @@ export function CoursePlayer() {
           <h1 className="font-display text-2xl font-semibold tracking-tight">{active.title}</h1>
 
           <div className="mt-6">
-            {!canView ? (
+            {moduleLocked ? (
+              <ModuleGate onResume={() => resumeId && goTo(resumeId)} />
+            ) : !canView ? (
               <LockGate course={course} onEnrol={() => navigate(`/checkout/${course.slug}`)} />
             ) : (
-              <LectureBody active={active} codingAnswer={codingAnswer} setCodingAnswer={setCodingAnswer} onQuizDone={complete} />
+              <>
+                {app && active.type === "quiz" && !completed.has(active.id) && (
+                  <p className="mb-4 rounded-md bg-info-soft px-3 py-2 text-sm text-info">Score {QUIZ_PASS_MARK}% or more to complete this module and unlock the next one.</p>
+                )}
+                <LectureBody active={active} codingAnswer={codingAnswer} setCodingAnswer={setCodingAnswer} onQuizDone={quizDone} />
+              </>
             )}
           </div>
 
@@ -157,7 +188,7 @@ export function CoursePlayer() {
                   </Button>
                 )}
                 {next && active.type === "quiz" && (
-                  <Button onClick={() => goTo(next.id)}>Next <ChevronRight className="size-4" /></Button>
+                  <Button onClick={() => goTo(next.id)} disabled={locked.has(next.id)}>Next <ChevronRight className="size-4" /></Button>
                 )}
               </div>
             </div>
@@ -168,7 +199,7 @@ export function CoursePlayer() {
               <Award className="size-8 text-gold" />
               <p className="font-medium text-gold-soft-foreground">You've completed every lecture</p>
               <p className="text-sm text-gold-soft-foreground/80">The final exam is now unlocked - pass it to earn your certificate.</p>
-              <Button asChild><Link to="/dashboard/exams">Go to final exam</Link></Button>
+              <Button asChild><Link to={app ? `/exam/${course.id}` : "/dashboard/exams"}>Go to final exam</Link></Button>
             </div>
           )}
         </main>
@@ -191,7 +222,7 @@ function LectureBody({ active, codingAnswer, setCodingAnswer, onQuizDone }) {
     case "notes":
       return active.notes?.length ? <NotesView blocks={active.notes} /> : <EmptyLecture label="Reading content will be added here." />;
     case "quiz":
-      return active.quiz?.questions?.length ? <QuizRunner questions={active.quiz.questions} title={active.title} onComplete={onQuizDone} /> : <EmptyLecture label="Quiz questions will be added here." />;
+      return active.quiz?.questions?.length ? <QuizRunner key={active.id} questions={active.quiz.questions} title={active.title} onComplete={onQuizDone} /> : <EmptyLecture label="Quiz questions will be added here." />;
     case "coding":
       if (!active.coding) return <EmptyLecture label="The coding lab will be added here." />;
       return (
@@ -232,7 +263,20 @@ function LockGate({ course, onEnrol }) {
   );
 }
 
-function Curriculum({ content, activeId, completed, enrolled, onSelect }) {
+function ModuleGate({ onResume }) {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border py-16 text-center">
+      <span className="flex size-12 items-center justify-center rounded-xl bg-secondary text-primary">
+        <Lock className="size-6" />
+      </span>
+      <p className="font-medium">Finish the earlier lessons first</p>
+      <p className="max-w-sm text-sm text-muted-foreground">Lessons open in order, and each module's quiz must be passed ({QUIZ_PASS_MARK}%+) to unlock the next module.</p>
+      <Button className="mt-2" onClick={onResume}>Go to current lesson</Button>
+    </div>
+  );
+}
+
+function Curriculum({ content, activeId, completed, enrolled, locked: gated, onSelect }) {
   return (
     <div className="p-3">
       <div className="px-2 py-3">
@@ -248,7 +292,7 @@ function Curriculum({ content, activeId, completed, enrolled, onSelect }) {
               {section.lectures.map((lecture) => {
                 const isActive = lecture.id === activeId;
                 const isDone = completed.has(lecture.id);
-                const locked = !enrolled && !lecture.freePreview;
+                const locked = (!enrolled && !lecture.freePreview) || gated.has(lecture.id);
                 return (
                   <li key={lecture.id}>
                     <button

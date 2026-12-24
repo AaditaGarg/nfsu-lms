@@ -15,12 +15,14 @@ import {
   BarChart3,
   ScrollText,
   Tag,
+  ClipboardCheck,
 } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { cn } from "@/components/ui/utils";
 
 export const LEARNER_NAV = [
   { to: "/dashboard", label: "Overview", icon: LayoutDashboard, end: true },
+  { to: "/dashboard/applications", label: "Applications", icon: ClipboardCheck },
   { to: "/dashboard/courses", label: "My Courses", icon: BookOpen },
   { to: "/dashboard/exams", label: "Exams", icon: FileCheck },
   { to: "/dashboard/certificates", label: "Certificates", icon: Award },
@@ -41,6 +43,7 @@ export const INSTRUCTOR_NAV = [
 
 export const ADMIN_NAV = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, end: true },
+  { to: "/admin/applications", label: "Applications", icon: ClipboardCheck },
   { to: "/admin/users", label: "Users & Roles", icon: Users },
   { to: "/admin/courses", label: "Courses", icon: BookOpen },
   { to: "/admin/finance", label: "Finance & Payouts", icon: Wallet },

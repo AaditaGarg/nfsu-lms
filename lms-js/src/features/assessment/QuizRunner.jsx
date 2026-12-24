@@ -35,7 +35,15 @@ export function QuizRunner({ questions, title = "Practice quiz", onComplete }) {
 
   function submit() {
     setSubmitted(true);
-    onComplete?.(score);
+    // Grade here rather than passing `score`: that memo still holds the
+    // pre-submit (empty) results during this handler.
+    let awarded = 0;
+    let max = 0;
+    for (const q of questions) {
+      const g = gradeObjective(q, answers[q.id]);
+      if (g.objective) { awarded += g.awarded || 0; max += g.max || 0; }
+    }
+    onComplete?.({ awarded, max, pct: max ? Math.round((awarded / max) * 100) : 0 });
   }
   function reset() {
     setAnswers({});

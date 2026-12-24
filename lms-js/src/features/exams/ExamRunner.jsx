@@ -20,6 +20,8 @@ import {
   certificateForCourse, nextCertificateId,
 } from "@/lib/learningStore";
 import { formatDuration } from "@/lib/format";
+import { activeApplication, markCompleted, useApplications } from "@/lib/applicationStore";
+import { ApplicationStepper } from "@/components/application/ApplicationStepper";
 
 const INTEGRITY_META = [
   { key: "fullscreen", icon: Maximize, label: "Fullscreen lock" },
@@ -31,6 +33,7 @@ const INTEGRITY_META = [
 export function ExamRunner() {
   const { courseId } = useParams();
   const { user, profile } = useAuth();
+  useApplications();
   const exam = examForCourse(courseId);
   const course = courseById(courseId);
 
@@ -41,6 +44,8 @@ export function ExamRunner() {
 
   const totalMarks = useMemo(() => (exam ? examTotalMarks(exam) : 0), [exam]);
   const existingCert = course ? certificateForCourse(user?.uid, courseId) : null;
+  // Joined through an application: the exam stays locked until every module is done.
+  const app = course ? activeApplication(user?.uid, courseId) : null;
 
   const eligible = useMemo(() => {
     if (!course) return false;
@@ -86,6 +91,7 @@ export function ExamRunner() {
         campus: "NFSU Goa Campus",
       });
       setCert(issued);
+      if (app) markCompleted(app.id, issued.id);
     }
     setPhase("result");
   }
@@ -122,6 +128,8 @@ export function ExamRunner() {
       <Button asChild variant="ghost" size="sm" className="mb-4 text-muted-foreground">
         <Link to="/dashboard/exams"><ChevronLeft className="size-4" /> Exams</Link>
       </Button>
+
+      {app && <ApplicationStepper app={app} course={course} hideAction className="mb-6" />}
 
       {existingCert && (
         <div className="mb-6 flex items-center justify-between gap-3 rounded-lg border border-success/30 bg-success-soft p-4">
@@ -166,13 +174,13 @@ export function ExamRunner() {
       {!eligible && (
         <div className="mt-4 flex items-start gap-2 rounded-lg border border-warning/30 bg-warning-soft p-3 text-sm text-warning">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" />
-          Complete all course lectures to formally unlock this exam. (Demo: you may still start.)
+          {app ? "Complete every module (and pass each quiz) to unlock this exam." : "Complete all course lectures to formally unlock this exam. (Demo: you may still start.)"}
         </div>
       )}
 
       <div className="mt-6 flex items-center gap-3">
-        <Button size="lg" onClick={start} disabled={attemptsLeft <= 0}>
-          {attemptsLeft > 0 ? "Start examination" : "No attempts remaining"}
+        <Button size="lg" onClick={start} disabled={attemptsLeft <= 0 || Boolean(app && (!eligible || existingCert))}>
+          {attemptsLeft <= 0 ? "No attempts remaining" : app && !eligible ? "Locked - finish all modules" : "Start examination"}
         </Button>
         <p className="text-xs text-muted-foreground">Single attempt per window · {exam.questions.length} questions</p>
       </div>

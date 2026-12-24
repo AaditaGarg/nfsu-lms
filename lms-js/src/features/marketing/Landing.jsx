@@ -17,6 +17,7 @@ import { Badge } from "@/components/ui/badge";
 import { CourseCard } from "@/components/course/CourseCard";
 import { Leadership } from "@/components/marketing/Leadership";
 import { Institution } from "@/components/marketing/Institution";
+import { HowItWorks } from "@/components/marketing/HowItWorks";
 import { COURSES, CATEGORIES, PLATFORM_STATS, EVENTS } from "@/data/seed";
 import { formatMoney } from "@/lib/format";
 
@@ -44,7 +45,7 @@ function Hero() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button asChild size="lg">
-              <Link to="/courses">Explore courses <ArrowRight className="size-4" /></Link>
+              <Link to="/courses">Explore programs <ArrowRight className="size-4" /></Link>
             </Button>
             <Button asChild size="lg" variant="outline">
               <Link to="/verify">Verify a certificate</Link>
@@ -263,6 +264,7 @@ export function Landing() {
   return (
     <>
       <Hero />
+      <HowItWorks />
       <TrustStats />
       <Institution />
       <Leadership />

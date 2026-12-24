@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { StatCard } from "@/components/dashboard/StatCard";
+import { ApplicationStatusCard } from "@/components/application/ApplicationStatusCard";
 import { CourseCard } from "@/components/course/CourseCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -46,6 +47,8 @@ export function LearnerDashboard() {
         </h1>
         <p className="mt-1 text-muted-foreground">Here's where you left off and what's coming up.</p>
       </header>
+
+      <ApplicationStatusCard />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard icon={BookOpen} label="Courses in progress" value={inProgress.length} hint="Keep the streak going" />

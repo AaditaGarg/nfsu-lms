@@ -23,6 +23,7 @@ import { cohortSeed, hydrateCohorts, setCohortPersist } from "@/lib/cohortStore"
 import { eventSeed, hydrateEvents, setEventPersist } from "@/lib/eventStore";
 import { authoringSeed, hydrateAuthoring, setAuthoringPersist } from "@/lib/authoringStore";
 import { hydrateLearning, setLearningPersist } from "@/lib/learningStore";
+import { applicationSeed, hydrateApplications, setApplicationPersist } from "@/lib/applicationStore";
 
 const COL = "appData";
 const clean = (v) => JSON.parse(JSON.stringify(v)); // drop undefined / functions
@@ -66,6 +67,7 @@ async function seedAll() {
     saveDoc("authoring", { state: authoringSeed() }),
     saveDoc("cohorts", { state: cohortSeed() }),
     saveDoc("events", { state: eventSeed() }),
+    saveDoc("applications", { state: applicationSeed() }),
   ]);
 }
 
@@ -84,8 +86,8 @@ export async function bootstrapAppData() {
     await seedAll();
     catalog = await loadDoc("catalog");
   }
-  const [reference, learning, authoring, cohorts, events] = await Promise.all([
-    loadDoc("reference"), loadDoc("learning"), loadDoc("authoring"), loadDoc("cohorts"), loadDoc("events"),
+  const [reference, learning, authoring, cohorts, events, applications] = await Promise.all([
+    loadDoc("reference"), loadDoc("learning"), loadDoc("authoring"), loadDoc("cohorts"), loadDoc("events"), loadDoc("applications"),
   ]);
 
   // Hydrate reference data (runtime reads now come from Firestore).
@@ -102,11 +104,13 @@ export async function bootstrapAppData() {
   hydrateAuthoring(authoring?.state);
   hydrateCohorts(cohorts?.state);
   hydrateEvents(events?.state);
+  hydrateApplications(applications?.state);
 
   setLearningPersist((state) => saveDoc("learning", { state }));
   setAuthoringPersist((state) => saveDoc("authoring", { state }));
   setCohortPersist((state) => saveDoc("cohorts", { state }));
   setEventPersist((state) => saveDoc("events", { state }));
+  setApplicationPersist((state) => saveDoc("applications", { state }));
 
   return true;
 }
