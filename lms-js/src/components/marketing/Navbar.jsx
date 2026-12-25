@@ -10,6 +10,7 @@ import { cn } from "@/components/ui/utils";
 
 const LINKS = [
   { to: "/courses", label: "Courses" },
+  { to: "/apply", label: "Admissions" },
   { to: "/events", label: "Events" },
   { to: "/campus", label: "For Campus" },
   { to: "/verify", label: "Verify Certificate" },
@@ -55,10 +56,10 @@ export function Navbar() {
           ) : (
             <>
               <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-                <Link to="/sign-in">Sign in</Link>
+                <Link to="/sign-in">Student sign in</Link>
               </Button>
               <Button asChild size="sm">
-                <Link to="/sign-up">Get started</Link>
+                <Link to="/apply">Apply now</Link>
               </Button>
             </>
           )}
@@ -93,8 +94,11 @@ export function Navbar() {
             ))}
             {!isAuthenticated && (
               <Button asChild variant="outline" className="mt-2">
-                <Link to="/sign-in" onClick={() => setOpen(false)}>Sign in</Link>
+                <Link to="/sign-in" onClick={() => setOpen(false)}>Student sign in</Link>
               </Button>
+            )}
+            {!isAuthenticated && (
+              <Link to="/admin/sign-in" onClick={() => setOpen(false)} className="px-3 py-2 text-center text-xs text-muted-foreground hover:text-foreground">Staff sign in</Link>
             )}
           </nav>
         </div>

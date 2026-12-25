@@ -33,6 +33,7 @@ function Hero() {
     <section className="relative overflow-hidden border-b border-border bg-grid">
       <div className="mx-auto grid max-w-content items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:py-24">
         <div>
+          <Badge variant="gold" className="mb-4"><GraduationCap className="size-3.5" /> Admissions open · Online programmes 2026</Badge>
           <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
             National Forensic Sciences University · <span className="text-gold">Knowledge · Wisdom · Fulfilment</span>
           </p>
@@ -45,12 +46,13 @@ function Hero() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <Button asChild size="lg">
-              <Link to="/courses">Explore programs <ArrowRight className="size-4" /></Link>
+              <Link to="/apply">Apply for an online programme <ArrowRight className="size-4" /></Link>
             </Button>
             <Button asChild size="lg" variant="outline">
-              <Link to="/verify">Verify a certificate</Link>
+              <Link to="/courses">Explore programs</Link>
             </Button>
           </div>
+          <p className="mt-3 text-sm text-muted-foreground">Browse freely - you only sign in, with a code sent to your email, when you're ready to apply.</p>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1.5"><Building2 className="size-4 text-gold" /> Institution of National Importance · Ministry of Home Affairs, Govt. of India</span>
             <span className="inline-flex items-center gap-1.5"><Globe className="size-4 text-gold" /> Global enrolment · Razorpay</span>
@@ -249,11 +251,11 @@ function FinalCta() {
           Start learning with the National Forensic Sciences University
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
-          Create a free account, enrol in your first course, and work towards a credential the field respects.
+          Choose a programme, sign in with your email and send your application - no password to create.
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          <Button asChild size="lg"><Link to="/sign-up">Create free account</Link></Button>
-          <Button asChild size="lg" variant="outline"><Link to="/courses">View catalog</Link></Button>
+          <Button asChild size="lg"><Link to="/apply">Start your application <ArrowRight className="size-4" /></Link></Button>
+          <Button asChild size="lg" variant="outline"><Link to="/verify">Verify a certificate</Link></Button>
         </div>
       </div>
     </section>

@@ -16,6 +16,7 @@ const { gradeAnswer, runCode } = require("./src/grading");
 const { submitExam } = require("./src/exams");
 const { revokeCertificate } = require("./src/certificates");
 const { recordPayout } = require("./src/finance");
+const { requestLoginCode, verifyLoginCode } = require("./src/loginCode");
 
 // Callable (client → server)
 exports.setUserRole = setUserRole;
@@ -26,6 +27,8 @@ exports.runCode = runCode;
 exports.submitExam = submitExam;
 exports.revokeCertificate = revokeCertificate;
 exports.recordPayout = recordPayout;
+exports.requestLoginCode = requestLoginCode;
+exports.verifyLoginCode = verifyLoginCode;
 
 // HTTP webhook (Razorpay → server)
 exports.razorpayWebhook = razorpayWebhook;

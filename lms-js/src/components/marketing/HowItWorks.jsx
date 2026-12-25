@@ -3,7 +3,7 @@ import { FileSignature, ScanFace, ClipboardCheck, PlayCircle, Award, ArrowRight 
 import { Button } from "@/components/ui/button";
 
 const STEPS = [
-  { icon: FileSignature, title: "Apply", body: "Pick a programme and fill in your details and education. Drafts save as you go." },
+  { icon: FileSignature, title: "Apply", body: "Pick a programme, sign in with a code sent to your email, and fill in your details. Drafts save as you go." },
   { icon: ScanFace, title: "Verify", body: "Confirm your identity with a quick ID check." },
   { icon: ClipboardCheck, title: "Get approved", body: "An admissions officer reviews your application and lets you know." },
   { icon: PlayCircle, title: "Learn", body: "Enrol, then work through each module: class, notes and a quiz." },
@@ -36,7 +36,7 @@ export function HowItWorks() {
           })}
         </ol>
         <Button asChild size="lg" className="mt-8">
-          <Link to="/courses">Explore programs <ArrowRight className="size-4" /></Link>
+          <Link to="/apply">Choose a programme <ArrowRight className="size-4" /></Link>
         </Button>
       </div>
     </section>

@@ -24,6 +24,7 @@ const COLUMNS = [
     heading: "Support",
     links: [
       { to: "/contact", label: "Contact" },
+      { to: "/admin/sign-in", label: "Staff sign in" },
       { to: "/terms", label: "Terms of Use" },
       { to: "/privacy", label: "Privacy Policy" },
       { to: "/refund-policy", label: "Refund Policy" },
