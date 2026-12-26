@@ -10,7 +10,7 @@ import { Switch } from "@/components/ui/switch";
 export function AdminSettings() {
   const [s, setS] = useState({
     institution: "National Forensic Sciences University",
-    campus: "NFSU Goa Campus",
+    campus: "NFSU Pune Campus",
     primary: "#1E3A5F",
     accent: "#A16207",
     gstin: "30ABCDE1234F1Z5",

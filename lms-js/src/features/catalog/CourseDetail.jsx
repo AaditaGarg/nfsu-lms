@@ -1,22 +1,26 @@
 import { useParams, Link } from "react-router-dom";
-import {
-  Star, Users, Globe, CheckCircle2, PlayCircle,
-  ChevronRight, ShieldCheck, Signal,
-} from "lucide-react";
-import { courseBySlug, categoryById } from "@/data/seed";
+import { Check, ChevronRight, MapPin, ExternalLink } from "lucide-react";
+import { courseBySlug, categoryById, programMeta } from "@/data/seed";
 import { getCourseContent, courseTotals } from "@/data/courseContent";
-import { CourseThumb } from "@/components/course/CourseThumb";
-import { LectureTypeIcon, lectureMeta } from "@/components/course/lectureMeta";
+import { programFor } from "@/data/programs";
+import { PUNE_CAMPUS } from "@/data/institution";
+import { coursePhoto } from "@/data/photos";
+import { LectureTypeIcon } from "@/components/course/lectureMeta";
 import { NotFound } from "@/features/misc/NotFound";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Separator } from "@/components/ui/separator";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { ApplyAction } from "@/components/application/ApplyAction";
-import { ProgramEligibility } from "@/components/application/ProgramEligibility";
-import { formatCompact, formatDuration } from "@/lib/format";
-import { initials } from "@/lib/utils";
+import { formatDuration, formatMoney } from "@/lib/format";
+
+function Section({ id, title, children }) {
+  return (
+    <section id={id} className="scroll-mt-24 border-t border-border pt-8 first:border-t-0 first:pt-0">
+      <h2 className="font-display text-2xl font-semibold tracking-tight">{title}</h2>
+      <div className="mt-4">{children}</div>
+    </section>
+  );
+}
 
 export function CourseDetail() {
   const { slug } = useParams();
@@ -26,194 +30,164 @@ export function CourseDetail() {
   const content = getCourseContent(course.id);
   const totals = courseTotals(content);
   const category = categoryById(course.categoryId);
+  const meta = programMeta(course);
+  const program = programFor(course);
+  const photo = coursePhoto(course);
+
+  const facts = [
+    { k: "Duration", v: meta.duration },
+    { k: "Mode", v: meta.mode },
+    { k: "Level", v: course.level },
+    { k: "Fee", v: program.free ? "Free" : `${formatMoney(program.fee)}${course.official ? "*" : ""}` },
+  ];
 
   return (
-    <div>
-      {/* Hero */}
-      <div className="border-b border-border bg-sidebar text-sidebar-foreground">
-        <div className="mx-auto grid max-w-content gap-8 px-4 py-12 sm:px-6 lg:grid-cols-[1.6fr_1fr]">
-          <div>
-            <nav className="flex items-center gap-1.5 text-sm text-white/50">
-              <Link to="/courses" className="hover:text-white">Courses</Link>
-              <ChevronRight className="size-3.5" />
-              <Link to={`/courses?category=${category?.id}`} className="hover:text-white">{category?.name}</Link>
-            </nav>
-            <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">{course.title}</h1>
-            <p className="mt-3 max-w-2xl text-white/70">{course.subtitle}</p>
-            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/70">
-              <span className="inline-flex items-center gap-1.5 text-gold">
-                <Star className="size-4 fill-current" />
-                <span className="font-medium tabular-nums">{course.rating}</span>
-                <span className="text-white/50">({formatCompact(course.ratingCount)} ratings)</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5"><Users className="size-4" /> {formatCompact(course.studentsEnrolled)} learners</span>
-              <span className="inline-flex items-center gap-1.5"><Signal className="size-4" /> {course.level}</span>
-              <span className="inline-flex items-center gap-1.5"><Globe className="size-4" /> {course.language}</span>
+    <div className="pb-24 lg:pb-0">
+      {/* Header */}
+      <header className="border-b border-border bg-secondary/40">
+        <div className="mx-auto max-w-content px-4 py-8 sm:px-6 lg:py-12">
+          <nav className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground" aria-label="Breadcrumb">
+            <Link to="/courses" className="hover:text-foreground">Programmes</Link>
+            <ChevronRight className="size-3.5" />
+            <Link to={`/courses?category=${category?.id}`} className="hover:text-foreground">{category?.name}</Link>
+          </nav>
+          <div className="mt-5 grid gap-8 lg:grid-cols-[1.25fr_1fr] lg:items-center">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant={course.official ? "default" : "secondary"}>{meta.type}</Badge>
+                {course.department && <span className="text-sm text-muted-foreground">{course.department}</span>}
+              </div>
+              <h1 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">{course.title}</h1>
+              <p className="mt-3 max-w-2xl text-lg text-muted-foreground">{course.subtitle}</p>
             </div>
-            <p className="mt-4 text-sm text-white/60">Created by <span className="font-medium text-white">{course.instructor.name}</span> · {course.instructor.title}</p>
+            {photo && (
+              <figure>
+                <img src={photo.src} alt="" className="aspect-[16/10] w-full rounded-xl object-cover shadow-sm" />
+                {photo.by && (
+                  <figcaption className="mt-2 text-right text-[11px] text-muted-foreground">
+                    Photo: <a href={photo.url} target="_blank" rel="noreferrer" className="hover:underline">{photo.by} / Unsplash</a>
+                  </figcaption>
+                )}
+              </figure>
+            )}
           </div>
+          <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-4">
+            {facts.map((f) => (
+              <div key={f.k} className="bg-card px-4 py-3">
+                <dt className="text-xs text-muted-foreground">{f.k}</dt>
+                <dd className="mt-0.5 text-sm font-medium">{f.v}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-      </div>
+      </header>
 
       <div className="mx-auto grid max-w-content gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[1.6fr_1fr]">
-        {/* Main */}
-        <div className="space-y-10">
-          {/* Outcomes */}
-          <Card className="p-6">
-            <h2 className="text-lg font-semibold tracking-tight">What you'll learn</h2>
-            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+        <div className="min-w-0 space-y-10">
+          <Section id="learn" title="What you'll learn">
+            <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
               {course.outcomes.map((o) => (
                 <li key={o} className="flex items-start gap-2.5 text-sm">
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" /> {o}
+                  <Check className="mt-0.5 size-4 shrink-0 text-primary" /> {o}
                 </li>
               ))}
             </ul>
-          </Card>
+          </Section>
 
-          <ProgramEligibility course={course} />
+          <Section id="eligibility" title="Who can apply">
+            <ul className="space-y-2">
+              {program.eligibility.map((e) => (
+                <li key={e} className="flex items-start gap-2.5 text-sm">
+                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-foreground/60" /> {e}
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-sm text-muted-foreground">
+              Admission is by application. Decisions usually take {program.reviewTime}.
+            </p>
+          </Section>
 
-          {/* Curriculum */}
-          <section>
-            <div className="mb-4 flex items-end justify-between">
-              <h2 className="text-lg font-semibold tracking-tight">Course content</h2>
-              <p className="text-sm text-muted-foreground tabular-nums">
-                {totals.sectionCount} sections · {totals.lectureCount} lectures · {formatDuration(totals.seconds)}
-              </p>
-            </div>
+          <Section id="curriculum" title="Curriculum">
+            <p className="-mt-2 mb-4 text-sm text-muted-foreground tabular-nums">
+              {totals.sectionCount} modules · {totals.lectureCount} lessons
+            </p>
             <Card className="overflow-hidden">
-              <Accordion type="multiple" defaultValue={["s1"]} className="divide-y divide-border">
-                {content.sections.map((section) => (
+              <Accordion type="multiple" defaultValue={[content.sections[0]?.id]} className="divide-y divide-border">
+                {content.sections.map((section, i) => (
                   <AccordionItem key={section.id} value={section.id} className="border-b-0 px-5">
-                    <AccordionTrigger>
-                      <span className="flex-1">
-                        <span className="font-semibold">{section.title}</span>
-                        <span className="ml-2 text-xs font-normal text-muted-foreground">{section.lectures.length} lectures</span>
+                    <AccordionTrigger className="hover:no-underline">
+                      <span className="flex flex-1 items-baseline gap-3 text-left">
+                        <span className="w-6 shrink-0 text-xs text-muted-foreground tabular-nums">{String(i + 1).padStart(2, "0")}</span>
+                        <span className="font-medium">{section.title}</span>
+                        <span className="ml-auto pr-3 text-xs font-normal text-muted-foreground">{section.lectures.length} lessons</span>
                       </span>
                     </AccordionTrigger>
                     <AccordionContent>
-                      <ul className="space-y-0.5">
-                        {section.lectures.map((lecture) => {
-                          const { label } = lectureMeta(lecture.type);
-                          const openable = lecture.freePreview;
-                          return (
-                            <li key={lecture.id} className="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-accent">
-                              <LectureTypeIcon type={lecture.type} className="size-4 shrink-0 text-muted-foreground" />
-                              <span className="flex-1 text-sm">{lecture.title}</span>
-                              {lecture.freePreview && (
-                                <Link to={`/learn/${course.slug}?lecture=${lecture.id}`}>
-                                  <Badge variant="info" className="cursor-pointer">Preview</Badge>
-                                </Link>
-                              )}
-                              <span className="hidden text-xs text-muted-foreground tabular-nums sm:inline">{label}</span>
-                              <span className="w-14 text-right text-xs text-muted-foreground tabular-nums">
-                                {openable ? <PlayCircle className="ml-auto size-4 text-primary" /> : formatDuration(lecture.duration)}
-                              </span>
-                            </li>
-                          );
-                        })}
+                      <ul className="pb-1 pl-9">
+                        {section.lectures.map((lecture) => (
+                          <li key={lecture.id} className="flex items-center gap-3 py-1.5 text-sm">
+                            <LectureTypeIcon type={lecture.type} className="size-4 shrink-0 text-muted-foreground" />
+                            <span className="flex-1">{lecture.title}</span>
+                            {lecture.freePreview ? (
+                              <Link to={`/learn/${course.slug}?lecture=${lecture.id}`} className="text-xs font-medium text-primary hover:underline">Preview</Link>
+                            ) : (
+                              <span className="text-xs text-muted-foreground tabular-nums">{formatDuration(lecture.duration)}</span>
+                            )}
+                          </li>
+                        ))}
                       </ul>
                     </AccordionContent>
                   </AccordionItem>
                 ))}
               </Accordion>
             </Card>
-          </section>
+          </Section>
 
-          {/* Prerequisites */}
-          <section>
-            <h2 className="text-lg font-semibold tracking-tight">Requirements</h2>
-            <ul className="mt-3 space-y-2">
-              {content.prerequisites.map((p) => (
-                <li key={p} className="flex items-start gap-2.5 text-sm text-muted-foreground">
-                  <span className="mt-2 size-1.5 shrink-0 rounded-full bg-muted-foreground" /> {p}
-                </li>
-              ))}
-            </ul>
-          </section>
+          <Section id="faculty" title="Taught by">
+            <p className="font-medium">{course.instructor.name}</p>
+            <p className="text-sm text-muted-foreground">{course.instructor.title}</p>
+          </Section>
 
-          {/* Instructor */}
-          <section>
-            <h2 className="text-lg font-semibold tracking-tight">Instructor</h2>
-            <div className="mt-4 flex items-start gap-4">
-              <Avatar className="size-14">
-                <AvatarFallback className="bg-primary text-primary-foreground text-lg">{initials(course.instructor.name)}</AvatarFallback>
-              </Avatar>
-              <div>
-                <p className="font-medium">{course.instructor.name}</p>
-                <p className="text-sm text-muted-foreground">{course.instructor.title}</p>
-                <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted-foreground">
-                  An NFSU faculty member with extensive field and courtroom experience, {course.instructor.name.split(" ").slice(-1)[0]} has trained investigators and examiners across law-enforcement and industry.
-                </p>
+          {course.official && (
+            <Section id="campus" title="Where you'll study">
+              <div className="flex items-start gap-3 text-sm">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-primary" />
+                <div>
+                  <p className="font-medium">{PUNE_CAMPUS.name}</p>
+                  <p className="text-muted-foreground">{PUNE_CAMPUS.address.join(", ")}</p>
+                  <a href={PUNE_CAMPUS.website} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1 font-medium text-primary hover:underline">
+                    Official programme page <ExternalLink className="size-3.5" />
+                  </a>
+                </div>
               </div>
-            </div>
-          </section>
+            </Section>
+          )}
 
-          {/* Reviews */}
-          <section>
-            <h2 className="text-lg font-semibold tracking-tight">Learner reviews</h2>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              {content.reviews.map((r) => (
-                <Card key={r.name} className="p-4">
-                  <div className="flex items-center gap-2">
-                    <Avatar className="size-8"><AvatarFallback>{initials(r.name)}</AvatarFallback></Avatar>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{r.name}</p>
-                      <div className="flex items-center gap-0.5">
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <Star key={i} className={i < r.rating ? "size-3 fill-gold text-gold" : "size-3 text-muted"} />
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{r.body}</p>
-                </Card>
-              ))}
-            </div>
-          </section>
+          {content.faq?.length > 0 && (
+            <Section id="faq" title="Questions">
+              <Accordion type="single" collapsible>
+                {content.faq.map((f, i) => (
+                  <AccordionItem key={i} value={`faq-${i}`}>
+                    <AccordionTrigger className="text-left">{f.q}</AccordionTrigger>
+                    <AccordionContent className="text-muted-foreground">{f.a}</AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            </Section>
+          )}
 
-          {/* FAQ */}
-          <section>
-            <h2 className="text-lg font-semibold tracking-tight">Frequently asked</h2>
-            <Accordion type="single" collapsible className="mt-3">
-              {content.faq.map((f, i) => (
-                <AccordionItem key={i} value={`faq-${i}`}>
-                  <AccordionTrigger>{f.q}</AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground">{f.a}</AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
-          </section>
+          {course.official && (
+            <p className="text-xs text-muted-foreground">
+              *Programme name, duration and department are from pune.nfsu.ac.in. Fee, curriculum and eligibility shown here are indicative for this prototype.
+            </p>
+          )}
         </div>
 
-        {/* Sticky purchase card */}
         <aside>
           <div className="lg:sticky lg:top-20">
             <Card className="overflow-hidden">
-              <Link to={`/learn/${course.slug}`} className="relative block">
-                <CourseThumb course={course} />
-                <span className="absolute inset-0 flex items-center justify-center">
-                  <span className="flex size-14 items-center justify-center rounded-full bg-background/90 shadow-lg">
-                    <PlayCircle className="size-7 text-primary" />
-                  </span>
-                </span>
-              </Link>
               <div className="p-5">
                 <ApplyAction course={course} />
-
-                <Separator className="my-5" />
-                <p className="text-sm font-medium">This course includes</p>
-                <ul className="mt-3 space-y-2.5 text-sm text-muted-foreground">
-                  {content.includes.map((inc) => (
-                    <li key={inc.label} className="flex items-center gap-2.5">
-                      <CheckCircle2 className="size-4 text-success" /> {inc.label}
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-5 flex items-center gap-2 rounded-md bg-gold-soft p-3 text-xs text-gold-soft-foreground">
-                  <ShieldCheck className="size-4 shrink-0" />
-                  Earn a verifiable NFSU certificate on passing the final exam.
-                </div>
               </div>
             </Card>
           </div>

@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { Menu, Search, Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { UserMenu } from "@/components/common/UserMenu";
 
 export function DashboardTopbar({ onOpenSidebar, title }) {
@@ -27,7 +26,6 @@ export function DashboardTopbar({ onOpenSidebar, title }) {
           <Bell className="size-4.5" />
           <span className="absolute right-2 top-2 size-2 rounded-full bg-gold ring-2 ring-background" />
         </Button>
-        <ThemeToggle />
         <div className="ml-1"><UserMenu /></div>
       </div>
     </header>

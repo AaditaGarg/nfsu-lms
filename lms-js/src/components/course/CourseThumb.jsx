@@ -1,5 +1,6 @@
 import { HardDrive, ShieldCheck, FlaskConical, Brain, FileSearch, Scale, BookMarked } from "lucide-react";
 import { categoryById } from "@/data/seed";
+import { coursePhoto } from "@/data/photos";
 import { cn } from "@/components/ui/utils";
 
 const ICONS = { HardDrive, ShieldCheck, FlaskConical, Brain, FileSearch, Scale };
@@ -13,7 +14,7 @@ export function CourseThumb({ course, className, compact = false }) {
   const category = categoryById(course.categoryId);
   const Icon = ICONS[category?.icon] || BookMarked;
   const accent = category?.accent || "#1E3A5F";
-  const image = course.image || course.thumbnailUrl;
+  const image = coursePhoto(course)?.src;
 
   return (
     <div
@@ -23,8 +24,7 @@ export function CourseThumb({ course, className, compact = false }) {
     >
       {image ? (
         <>
-          <img src={image} alt="" className="absolute inset-0 size-full object-cover" loading="lazy" />
-          <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-black/20" />
+          <img src={image} alt="" className="absolute inset-0 size-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" loading="lazy" />
         </>
       ) : (
         <Icon
@@ -45,14 +45,6 @@ export function CourseThumb({ course, className, compact = false }) {
             <Icon size={16} className="text-white" />
           </span>
           <span className="text-[11px] font-medium uppercase tracking-wider text-white/80">{category?.name}</span>
-        </div>
-      )}
-      {/* The uploaded cover art already brands itself with the course title, so
-          the text overlay - needed for legibility on the plain generated card -
-          would double up on a real photo. Only show it when there's no image. */}
-      {!compact && !image && (
-        <div className="absolute inset-x-4 bottom-4">
-          <p className="font-display text-lg font-semibold leading-snug text-white line-clamp-2">{course.title}</p>
         </div>
       )}
     </div>

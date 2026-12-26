@@ -11,14 +11,14 @@ import { formatDate } from "@/lib/format";
 
 // Seed verification records (mirrors the public `certificates` verification view).
 const RECORDS = {
-  "NFSU-GOA-2026-004821": {
-    id: "NFSU-GOA-2026-004821",
+  "NFSU-PUNE-2026-004821": {
+    id: "NFSU-PUNE-2026-004821",
     holder: "Aarav Mehta",
     courseTitle: "Cyber Law & Digital Evidence",
     grade: "Distinction",
     score: 92,
     issuedAt: "2026-06-18",
-    campus: "NFSU Goa Campus",
+    campus: "NFSU Pune Campus",
     status: "valid",
   },
 };
@@ -63,7 +63,7 @@ export function VerifyCertificate() {
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="NFSU-GOA-2026-XXXXXX"
+            placeholder="NFSU-PUNE-2026-XXXXXX"
             className="pl-9 font-mono"
             aria-label="Certificate ID"
           />

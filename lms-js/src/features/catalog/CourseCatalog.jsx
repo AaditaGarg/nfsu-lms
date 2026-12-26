@@ -21,7 +21,7 @@ export function CourseCatalog() {
         c.subtitle.toLowerCase().includes(query.toLowerCase()) ||
         c.instructor.name.toLowerCase().includes(query.toLowerCase());
       return matchCat && matchQuery;
-    });
+    }).sort((a, b) => Number(Boolean(b.official)) - Number(Boolean(a.official)));
   }, [activeCategory, query]);
 
   function setCategory(id) {
@@ -35,19 +35,19 @@ export function CourseCatalog() {
 
   return (
     <div>
-      <div className="border-b border-border bg-card">
+      <div className="border-b border-border bg-secondary/40">
         <div className="mx-auto max-w-content px-4 py-10 sm:px-6">
-          <p className="rule-gold text-xs font-semibold uppercase tracking-wider text-muted-foreground">Catalog</p>
-          <h1 className="mt-4 font-display text-3xl font-semibold tracking-tight sm:text-4xl">Courses</h1>
+          <p className="text-sm font-medium text-primary">NFSU Pune Campus</p>
+          <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">Programmes</h1>
           <p className="mt-2 max-w-2xl text-muted-foreground">
-            Professional programmes in forensic science, digital forensics, cyber security and law - each with a verifiable certificate.
+            Postgraduate diplomas at the Pune campus and online certificate courses.
           </p>
           <div className="relative mt-6 max-w-md">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search courses, topics or instructors"
+              placeholder="Search programmes"
               className="pl-9"
               aria-label="Search courses"
             />

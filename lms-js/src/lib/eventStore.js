@@ -16,10 +16,10 @@ function seed() {
       {
         id: "goa-ctf-2026",
         slug: "nfsu-goa-ctf-2026",
-        title: "NFSU Goa Capture the Flag 2026",
+        title: "NFSU Pune Capture the Flag 2026",
         tagline: "48 hours. Real forensic challenges. National leaderboard.",
         description:
-          "A team-based, forensics-focused CTF hosted at NFSU Goa. Teams face challenges spanning disk and memory forensics, network analysis, steganography and reverse engineering. The strongest teams advance from an online screening round to the 48-hour on-campus finals.",
+          "A team-based, forensics-focused CTF hosted at NFSU Pune. Teams face challenges spanning disk and memory forensics, network analysis, steganography and reverse engineering. The strongest teams advance from an online screening round to the 48-hour on-campus finals.",
         mode: "team",
         teamSize: { min: 2, max: 4 },
         registrationFee: 499,

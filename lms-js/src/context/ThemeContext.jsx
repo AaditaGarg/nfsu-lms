@@ -1,39 +1,27 @@
-import { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { createContext, useContext, useEffect } from "react";
 
-const ThemeContext = createContext(null);
-const STORAGE_KEY = "nfsu-theme";
-
-function getInitialTheme() {
-  if (typeof window === "undefined") return "light";
-  const stored = window.localStorage.getItem(STORAGE_KEY);
-  if (stored === "light" || stored === "dark") return stored;
-  return "light"; // light-first institutional default
-}
+/**
+ * The site is light-only. The provider stays so existing imports keep
+ * working, but it always applies the light theme and clears any saved
+ * "dark" preference from earlier versions.
+ */
+const ThemeContext = createContext({ theme: "light", setTheme: () => {}, toggleTheme: () => {} });
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(getInitialTheme);
-
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.toggle("dark", theme === "dark");
-    root.style.colorScheme = theme;
-    window.localStorage.setItem(STORAGE_KEY, theme);
-  }, [theme]);
-
-  const toggleTheme = useCallback(
-    () => setTheme((t) => (t === "dark" ? "light" : "dark")),
-    [],
-  );
-
+    root.classList.remove("dark");
+    root.style.colorScheme = "light";
+    window.localStorage.removeItem("nfsu-theme");
+  }, []);
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme: "light", setTheme: () => {}, toggleTheme: () => {} }}>
       {children}
     </ThemeContext.Provider>
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useTheme() {
-  const ctx = useContext(ThemeContext);
-  if (!ctx) throw new Error("useTheme must be used within <ThemeProvider>");
-  return ctx;
+  return useContext(ThemeContext);
 }

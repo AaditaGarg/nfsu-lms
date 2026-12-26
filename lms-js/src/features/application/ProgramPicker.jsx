@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Search, ArrowRight, CheckCircle2, Clock, Signal, GraduationCap, Lock } from "lucide-react";
-import { COURSES, CATEGORIES } from "@/data/seed";
+import { COURSES, CATEGORIES, programMeta } from "@/data/seed";
 import { programFor } from "@/data/programs";
 import { CourseThumb } from "@/components/course/CourseThumb";
 import { Input } from "@/components/ui/input";
@@ -11,7 +11,7 @@ import { useAuth } from "@/context/AuthContext";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/components/ui/utils";
 
-const STEPS = ["Choose programme", "Sign in", "Application form"];
+const STEPS = ["Choose", "Sign in", "Apply"];
 
 /**
  * Public step 1 of applying: pick a programme. No sign-in needed to browse;
@@ -28,7 +28,8 @@ export function ProgramPicker() {
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
     return COURSES.filter((c) => (category === "all" || c.categoryId === category)
-      && (!q || `${c.title} ${c.subtitle}`.toLowerCase().includes(q)));
+      && (!q || `${c.title} ${c.subtitle}`.toLowerCase().includes(q)))
+      .sort((a, b) => Number(Boolean(b.official)) - Number(Boolean(a.official)));
   }, [query, category]);
 
   const chosen = COURSES.find((c) => c.slug === selected) || null;
@@ -41,15 +42,16 @@ export function ProgramPicker() {
 
   return (
     <div className="pb-28">
-      <section className="border-b border-border bg-sidebar text-sidebar-foreground">
-        <div className="mx-auto max-w-content px-4 py-10 sm:px-6 sm:py-14">
-          <p className="text-xs font-semibold uppercase tracking-wider text-sidebar-primary">Admissions</p>
-          <h1 className="mt-3 font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">Apply for an online programme</h1>
-          <p className="mt-3 max-w-2xl text-white/70">Choose the programme you want to join. You'll sign in with a code sent to your email, then fill in a short application.</p>
-          <ol className="mt-6 flex flex-wrap gap-2 text-xs" aria-label="Application steps">
+      <section className="border-b border-border bg-secondary/40">
+        <div className="mx-auto max-w-content px-4 py-8 sm:px-6 sm:py-10">
+          <p className="text-sm font-medium text-primary">Admissions 2026</p>
+          <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight sm:text-4xl">Choose a programme</h1>
+          <p className="mt-2 max-w-2xl text-muted-foreground">Pick one, then sign in with a code sent to your email and fill a short form.</p>
+          <ol className="mt-6 grid max-w-md grid-cols-3 gap-2 text-xs" aria-label="Application steps">
             {STEPS.map((s, i) => (
-              <li key={s} className={cn("rounded-full px-3 py-1 font-medium", i === 0 ? "bg-sidebar-primary text-sidebar-primary-foreground" : "bg-white/10 text-white/70")}>
-                {i + 1}. {s}
+              <li key={s}>
+                <div className={cn("h-1 rounded-full", i === 0 ? "bg-primary" : "bg-border")} />
+                <p className={cn("mt-2", i === 0 ? "font-medium text-foreground" : "text-muted-foreground")}>{i + 1}. {s}</p>
               </li>
             ))}
           </ol>
@@ -112,9 +114,9 @@ export function ProgramPicker() {
                       <p className="font-medium leading-snug">{course.title}</p>
                       <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{course.subtitle}</p>
                       <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                        <span className="inline-flex items-center gap-1"><Signal className="size-3.5" /> {course.level}</span>
-                        <span className="inline-flex items-center gap-1"><Clock className="size-3.5" /> {course.durationHours} hours</span>
-                        <span className="inline-flex items-center gap-1"><GraduationCap className="size-3.5" /> Certificate</span>
+                        <span className="inline-flex items-center gap-1"><GraduationCap className="size-3.5" /> {programMeta(course).type}</span>
+                        <span className="inline-flex items-center gap-1"><Signal className="size-3.5" /> {programMeta(course).mode}</span>
+                        <span className="inline-flex items-center gap-1"><Clock className="size-3.5" /> {programMeta(course).duration}</span>
                       </div>
                       <p className="mt-3 text-xs text-muted-foreground"><span className="font-medium text-foreground">Eligibility:</span> {program.eligibility[0]}</p>
                       <div className="mt-auto flex items-center justify-between pt-4">
@@ -133,7 +135,7 @@ export function ProgramPicker() {
       </div>
 
       {/* One main action, always in reach */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 backdrop-blur">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
         <div className="mx-auto flex max-w-content items-center gap-3 px-4 py-3 sm:px-6">
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium">{chosen ? chosen.title : "No programme selected"}</p>

@@ -1,13 +1,13 @@
 /** Seed data for the admin console (users, moderation, coupons, orders, audit, reports). */
 
 export let USERS = [
-  { uid: "u1", name: "Aarav Mehta", email: "aarav.mehta@nfsu.example", roles: ["learner", "offlineStudent"], campus: "Goa", status: "active", joined: "2026-03-14" },
-  { uid: "u2", name: "Dr. Neha Rao", email: "neha.rao@nfsu.ac.in", roles: ["instructor"], campus: "Goa", status: "active", joined: "2025-11-02" },
-  { uid: "u3", name: "Prof. Karan Iyer", email: "karan.iyer@nfsu.ac.in", roles: ["instructor"], campus: "Goa", status: "active", joined: "2025-11-02" },
-  { uid: "u4", name: "Priya Sharma", email: "priya.sharma@nfsu.ac.in", roles: ["instructor", "staff"], campus: "Goa", status: "active", joined: "2026-01-20" },
+  { uid: "u1", name: "Aarav Mehta", email: "aarav.mehta@nfsu.example", roles: ["learner", "offlineStudent"], campus: "Pune", status: "active", joined: "2026-03-14" },
+  { uid: "u2", name: "Dr. Neha Rao", email: "neha.rao@nfsu.ac.in", roles: ["instructor"], campus: "Pune", status: "active", joined: "2025-11-02" },
+  { uid: "u3", name: "Prof. Karan Iyer", email: "karan.iyer@nfsu.ac.in", roles: ["instructor"], campus: "Pune", status: "active", joined: "2025-11-02" },
+  { uid: "u4", name: "Priya Sharma", email: "priya.sharma@nfsu.ac.in", roles: ["instructor", "staff"], campus: "Pune", status: "active", joined: "2026-01-20" },
   { uid: "u5", name: "Rohan Deshpande", email: "rohan.d@gmail.com", roles: ["learner"], campus: "-", status: "active", joined: "2026-05-11" },
   { uid: "u6", name: "Sana Qureshi", email: "sana.q@outlook.com", roles: ["learner", "eventParticipant"], campus: "-", status: "active", joined: "2026-06-01" },
-  { uid: "u7", name: "Finance Desk", email: "finance@nfsu.ac.in", roles: ["staff"], campus: "Goa", status: "active", joined: "2025-10-15" },
+  { uid: "u7", name: "Finance Desk", email: "finance@nfsu.ac.in", roles: ["staff"], campus: "Pune", status: "active", joined: "2025-10-15" },
   { uid: "u8", name: "Vikram Nair", email: "vikram.n@proton.me", roles: ["learner"], campus: "-", status: "suspended", joined: "2026-04-08" },
 ];
 
@@ -20,7 +20,7 @@ export let PENDING_COURSES = [
 export let COUPONS = [
   { code: "NFSU10", type: "percent", value: 10, scope: "All courses", uses: 342, cap: 1000, expiry: "2026-12-31", active: true },
   { code: "WELCOME15", type: "percent", value: 15, scope: "First purchase", uses: 918, cap: 5000, expiry: "2026-09-30", active: true },
-  { code: "GOA500", type: "flat", value: 500, scope: "Digital Forensics", uses: 120, cap: 500, expiry: "2026-08-15", active: true },
+  { code: "PUNE500", type: "flat", value: 500, scope: "Digital Forensics", uses: 120, cap: 500, expiry: "2026-08-15", active: true },
   { code: "LAUNCH25", type: "percent", value: 25, scope: "All courses", uses: 5000, cap: 5000, expiry: "2026-06-01", active: false },
 ];
 
@@ -33,7 +33,7 @@ export let ORDERS = [
 ];
 
 export let AUDIT_LOG = [
-  { id: "a1", actor: "admin@nfsu.ac.in", action: "certificate.revoked", target: "NFSU-GOA-2026-004112", at: "2026-07-22 14:32" },
+  { id: "a1", actor: "admin@nfsu.ac.in", action: "certificate.revoked", target: "NFSU-PUNE-2026-004112", at: "2026-07-22 14:32" },
   { id: "a2", actor: "finance@nfsu.ac.in", action: "payout.recorded", target: "Prof. Karan Iyer", at: "2026-07-22 11:05" },
   { id: "a3", actor: "admin@nfsu.ac.in", action: "course.published", target: "Network Intrusion Investigation", at: "2026-07-21 16:20" },
   { id: "a4", actor: "system", action: "order.fulfilled", target: "ord_9021", at: "2026-07-21 10:14" },

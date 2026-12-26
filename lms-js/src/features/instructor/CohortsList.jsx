@@ -13,13 +13,13 @@ import { Dialog, DialogTrigger, DialogContent, DialogHeader, DialogTitle, Dialog
 export function CohortsList() {
   useCohorts();
   const cohorts = getCohorts();
-  const [draft, setDraft] = useState({ name: "", program: "", campus: "NFSU Goa" });
+  const [draft, setDraft] = useState({ name: "", program: "", campus: "NFSU Pune" });
 
   function create() {
     if (!draft.name.trim()) { toast.error("Enter a cohort name"); return; }
     createCohort(draft);
     toast.success("Cohort created");
-    setDraft({ name: "", program: "", campus: "NFSU Goa" });
+    setDraft({ name: "", program: "", campus: "NFSU Pune" });
   }
 
   return (

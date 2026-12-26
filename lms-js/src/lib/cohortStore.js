@@ -19,7 +19,7 @@ function seed() {
         name: "M.Sc. Digital Forensics - Batch 3",
         program: "M.Sc. Digital Forensics",
         courseId: "dfir-essentials",
-        campus: "NFSU Goa",
+        campus: "NFSU Pune",
         instructorName: "Dr. Neha Rao",
         students: [
           { uid: "demo-learner", name: "Aarav Mehta", email: "aarav.mehta@nfsu.example" },
@@ -108,7 +108,7 @@ export function createCohort({ name, program, campus }) {
   const s = read();
   const cohort = {
     id: `cohort-${Date.now()}`,
-    name, program: program || "", campus: campus || "NFSU Goa",
+    name, program: program || "", campus: campus || "NFSU Pune",
     courseId: null, instructorName: "Dr. Neha Rao",
     students: [], announcements: [], assignments: [], submissions: {},
   };

@@ -3,17 +3,15 @@ import { Link, NavLink } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { UserMenu } from "@/components/common/UserMenu";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/components/ui/utils";
 
 const LINKS = [
-  { to: "/courses", label: "Courses" },
+  { to: "/courses", label: "Programmes" },
   { to: "/apply", label: "Admissions" },
-  { to: "/events", label: "Events" },
-  { to: "/campus", label: "For Campus" },
-  { to: "/verify", label: "Verify Certificate" },
+  { to: "/about", label: "About" },
+  { to: "/verify", label: "Verify certificate" },
 ];
 
 export function Navbar() {
@@ -45,7 +43,6 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <ThemeToggle className="hidden sm:inline-flex" />
           {isAuthenticated ? (
             <>
               <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">

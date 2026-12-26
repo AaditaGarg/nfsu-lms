@@ -45,7 +45,7 @@ export function Certificate({ cert }) {
             <div className="text-left">
               <div className="h-8 w-36 border-b border-[#0f1b2d]/30" />
               <p className="mt-1 text-xs font-medium text-[#0f1b2d]">Director</p>
-              <p className="text-[10px] text-[#5a6b82]">NFSU Goa Campus</p>
+              <p className="text-[10px] text-[#5a6b82]">NFSU Pune Campus</p>
             </div>
 
             {/* Seal */}

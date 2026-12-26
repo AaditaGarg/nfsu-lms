@@ -88,7 +88,7 @@ export function ExamRunner() {
         grade: gradeBand(graded.pct),
         score: graded.pct,
         issuedAt: new Date().toISOString(),
-        campus: "NFSU Goa Campus",
+        campus: "NFSU Pune Campus",
       });
       setCert(issued);
       if (app) markCompleted(app.id, issued.id);

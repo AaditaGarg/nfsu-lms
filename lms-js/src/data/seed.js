@@ -5,7 +5,7 @@
  * (see CourseThumb) - most now carry a real cover image.
  */
 
-export const CAMPUS = { id: "goa", name: "NFSU Goa Campus", short: "Goa" };
+export const CAMPUS = { id: "pune", name: "NFSU Pune Campus", short: "Pune" };
 
 export let CATEGORIES = [
   { id: "digital-forensics", name: "Digital Forensics", icon: "HardDrive", accent: "#1E3A5F" },
@@ -158,6 +158,148 @@ export let COURSES = [
     image: "https://firebasestorage.googleapis.com/v0/b/nfsu-lms.firebasestorage.app/o/courses%2Fquestioned-documents%2Fimages%2Fcover.jpg?alt=media&token=2fc83bb9-cdec-41d1-a5cc-2a535648c2f0",
     outcomes: ["Examine handwriting", "Detect forgeries & alterations", "Analyse inks and papers", "Document findings"],
   },
+
+  // ---- NFSU Pune Campus programmes (names and duration from pune.nfsu.ac.in;
+  // fee, seats and curriculum here are prototype placeholders) ----
+  {
+    id: "pgpd-crime-scene",
+    slug: "pg-professional-diploma-crime-scene-management",
+    title: "Post Graduate Professional Diploma in Crime Scene Management",
+    subtitle: "Secure, document and process a crime scene the way investigators and courts expect.",
+    categoryId: "forensic-science",
+    programType: "PG Diploma",
+    mode: "On campus · Pune",
+    duration: "1 year",
+    department: "Department of Forensic Sciences",
+    official: true,
+    level: "Postgraduate",
+    language: "English",
+    instructor: { id: "nfsu-pune", name: "NFSU Pune faculty & CFSL Pune scientists", title: "Department of Forensic Sciences" },
+    price: 85000,
+    durationHours: 720,
+    lectureCount: 120,
+    featured: true,
+    hasCertificate: true,
+    outcomes: [
+      "Secure and search a scene without contaminating it",
+      "Photograph, sketch and record evidence",
+      "Collect and package physical and biological evidence",
+      "Maintain chain of custody from scene to lab",
+    ],
+  },
+  {
+    id: "pgd-cyber-security",
+    slug: "pg-diploma-cyber-security",
+    title: "PG Diploma in Cyber Security",
+    subtitle: "Defend networks and investigate attacks, taught with CFSL Pune practitioners.",
+    categoryId: "cyber-security",
+    programType: "PG Diploma",
+    mode: "On campus · Pune",
+    duration: "1 year",
+    department: "Department of Cyber Security and Digital Forensics",
+    official: true,
+    level: "Postgraduate",
+    language: "English",
+    instructor: { id: "nfsu-pune", name: "NFSU Pune faculty & CFSL Pune scientists", title: "Department of Cyber Security and Digital Forensics" },
+    price: 95000,
+    durationHours: 720,
+    lectureCount: 130,
+    featured: true,
+    hasCertificate: true,
+    outcomes: [
+      "Harden systems and networks",
+      "Detect and respond to intrusions",
+      "Collect digital evidence that stands up in court",
+      "Understand Indian cyber law and procedure",
+    ],
+  },
+  {
+    id: "pgd-dna-csm",
+    slug: "pg-diploma-dna-forensics-crime-scene-management",
+    title: "PG Diploma in DNA Forensics & Crime Scene Management",
+    subtitle: "From the scene to the DNA profile - biological evidence end to end.",
+    categoryId: "forensic-science",
+    programType: "PG Diploma",
+    mode: "On campus · Pune",
+    duration: "1 year",
+    department: "Department of Forensic Sciences",
+    official: true,
+    level: "Postgraduate",
+    language: "English",
+    instructor: { id: "nfsu-pune", name: "NFSU Pune faculty & CFSL Pune scientists", title: "Department of Forensic Sciences" },
+    price: 90000,
+    durationHours: 720,
+    lectureCount: 125,
+    featured: true,
+    hasCertificate: true,
+    outcomes: [
+      "Recognise and collect biological evidence",
+      "Extract, quantify and amplify DNA",
+      "Interpret DNA profiles and mixtures",
+      "Report findings for investigators and courts",
+    ],
+  },
+  // ---- More online certificate courses (prototype content) ----
+  {
+    id: "mobile-forensics",
+    slug: "mobile-device-forensics",
+    title: "Mobile Device Forensics",
+    subtitle: "Extract and analyse evidence from Android and iOS devices.",
+    categoryId: "digital-forensics",
+    level: "Intermediate",
+    language: "English",
+    instructor: { id: "dr-rao", name: "Dr. Neha Rao", title: "Professor, Digital Forensics" },
+    rating: 4.7,
+    ratingCount: 356,
+    price: 5999,
+    priceOriginal: 9999,
+    durationHours: 22,
+    lectureCount: 74,
+    studentsEnrolled: 2140,
+    featured: false,
+    hasCertificate: true,
+    outcomes: ["Choose the right extraction method", "Recover app and chat data", "Analyse location history", "Report mobile evidence"],
+  },
+  {
+    id: "osint-investigations",
+    slug: "osint-for-investigators",
+    title: "OSINT for Investigators",
+    subtitle: "Find, verify and preserve open-source evidence ethically.",
+    categoryId: "cyber-security",
+    level: "Beginner",
+    language: "English",
+    instructor: { id: "prof-iyer", name: "Prof. Karan Iyer", title: "Cyber Security Faculty" },
+    rating: 4.6,
+    ratingCount: 512,
+    price: 3499,
+    priceOriginal: 5999,
+    durationHours: 12,
+    lectureCount: 40,
+    studentsEnrolled: 3870,
+    featured: false,
+    hasCertificate: true,
+    outcomes: ["Plan an OSINT investigation", "Search social and public records", "Verify images and claims", "Preserve web evidence"],
+  },
+  {
+    id: "forensic-psychology-intro",
+    slug: "introduction-to-forensic-psychology",
+    title: "Introduction to Forensic Psychology",
+    subtitle: "How psychology supports investigation, interviewing and the courts.",
+    categoryId: "forensic-psychology",
+    level: "Beginner",
+    language: "English",
+    instructor: { id: "dr-kulkarni", name: "Dr. Meera Kulkarni", title: "Forensic Psychologist" },
+    rating: 4.6,
+    ratingCount: 298,
+    price: 2999,
+    priceOriginal: 4999,
+    durationHours: 10,
+    lectureCount: 36,
+    studentsEnrolled: 1960,
+    featured: false,
+    hasCertificate: true,
+    outcomes: ["Understand criminal behaviour models", "Interview witnesses well", "Assess credibility carefully", "Write for the court"],
+  },
 ];
 
 /** The demo learner's enrolled courses with progress. */
@@ -169,12 +311,12 @@ export const MY_ENROLLMENTS = [
 
 export const MY_CERTIFICATES = [
   {
-    id: "NFSU-GOA-2026-004821",
+    id: "NFSU-PUNE-2026-004821",
     courseTitle: "Cyber Law & Digital Evidence",
     grade: "Distinction",
     score: 92,
     issuedAt: "2026-06-18",
-    verifyUrl: "/verify/NFSU-GOA-2026-004821",
+    verifyUrl: "/verify/NFSU-PUNE-2026-004821",
   },
 ];
 
@@ -183,9 +325,9 @@ export const UPCOMING_EXAMS = [
 ];
 
 export const COHORT = {
-  id: "dfir-goa-b3",
+  id: "dfir-pune-b3",
   name: "M.Sc. Digital Forensics - Batch 3",
-  campus: "NFSU Goa",
+  campus: "NFSU Pune",
   instructor: "Dr. Neha Rao",
   announcements: [
     { id: "a1", title: "Lab 4 submission extended to Friday", at: "2026-07-22", body: "The memory forensics lab deadline has moved to 25 Jul, 5:00 PM." },
@@ -200,9 +342,9 @@ export const COHORT = {
 
 export const EVENTS = [
   {
-    id: "goa-ctf-2026",
-    slug: "nfsu-goa-ctf-2026",
-    title: "NFSU Goa Capture the Flag 2026",
+    id: "pune-ctf-2026",
+    slug: "nfsu-pune-ctf-2026",
+    title: "NFSU Pune Capture the Flag 2026",
     tagline: "48 hours. Real forensic challenges. National leaderboard.",
     mode: "Team (2–4)",
     registrationFee: 499,
@@ -232,7 +374,12 @@ export const PLATFORM_STATS = [
 
 /** Hydrate catalog from Firestore at bootstrap (replaces the seed constants). */
 export function hydrateCatalog({ courses, categories } = {}) {
-  if (Array.isArray(courses) && courses.length) COURSES = courses;
+  // Stored catalog wins, but seed programmes it doesn't have yet are added,
+  // so new programmes appear without wiping saved data.
+  if (Array.isArray(courses) && courses.length) {
+    const have = new Set(courses.map((c) => c.id));
+    COURSES = [...courses, ...COURSES.filter((c) => !have.has(c.id))];
+  }
   if (Array.isArray(categories) && categories.length) CATEGORIES = categories;
 }
 
@@ -242,6 +389,16 @@ export function courseById(id) {
 export function courseBySlug(slug) {
   return COURSES.find((c) => c.slug === slug);
 }
+/** "PG Diploma" / "Certificate course", with sensible defaults for older data. */
+export function programMeta(course) {
+  return {
+    type: course.programType || "Certificate course",
+    mode: course.mode || "Online · self-paced",
+    duration: course.duration || `${course.durationHours} hours`,
+    campus: course.mode?.includes("Pune") ? "NFSU Pune Campus" : "Online",
+  };
+}
+
 export function categoryById(id) {
   return CATEGORIES.find((c) => c.id === id);
 }

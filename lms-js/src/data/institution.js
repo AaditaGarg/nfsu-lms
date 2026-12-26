@@ -6,7 +6,7 @@
 export const INSTITUTION = {
   name: "National Forensic Sciences University",
   short: "NFSU",
-  campus: "NFSU Goa Campus",
+  campus: "NFSU Pune Campus",
   motto: "Education through Investigation",
   mottoSanskrit: "विद्या अमृतं अश्नुते",
   tagline: "Knowledge · Wisdom · Fulfilment",
@@ -47,15 +47,31 @@ export const LEADERSHIP = [
       "A distinguished forensic scientist and visionary institution-builder, Prof. (Dr.) J. M. Vyas established NFSU as the world's first university dedicated to forensic sciences - advancing India's leadership in investigation, security and justice.",
     quote: "To make the world a better and safer place through education and investigation.",
   },
-  {
-    role: "Director, NFSU Goa Campus",
-    name: "Prof. (Dr.) Naveen Kumar Chaudhary",
-    title: "Director",
-    org: "NFSU Goa Campus",
-    photo: "/brand/director.png",
-    honour: null,
-    blurb:
-      "A leading authority in cyber security and digital forensics, Prof. (Dr.) Naveen Kumar Chaudhary steers NFSU Goa's mission to nurture world-class forensic talent - and champions this digital campus to carry that excellence to learners across the nation and beyond.",
-    quote: "Education through investigation - building the forensic experts the world needs.",
-  },
 ];
+
+/**
+ * NFSU Pune Campus - facts taken from the official campus site,
+ * https://pune.nfsu.ac.in (About, Contact, Departments, Programmes pages),
+ * read Dec 2026. Keep these as published; don't embellish.
+ */
+export const PUNE_CAMPUS = {
+  name: "NFSU Pune Campus",
+  officialName: "Pune Campus, National Forensic Sciences University",
+  established: "June 2022",
+  about:
+    "An off-campus academy of NFSU set up in June 2022 with DFSS, New Delhi and CFSL Pune. It runs from the Central Forensic Science Laboratory (CFSL) building, and classes are taught by NFSU faculty together with CFSL Pune scientists.",
+  focus: ["Crime scene management", "DNA forensics", "Cyber security"],
+  departments: ["Department of Forensic Sciences", "Department of Cyber Security and Digital Forensics"],
+  facilities: ["Classrooms", "Laboratories", "Staff room", "Campus infrastructure"],
+  address: [
+    "C/O Central Forensic Science Laboratory, Gate No. 6",
+    "Nanoli Chakan, Talegaon MIDC, near JCB Factory",
+    "Maval, Pune 410507, Maharashtra",
+  ],
+  email: "info_pune@nfsu.ac.in",
+  coordinatorEmail: "coordinator_pune@nfsu.ac.in",
+  hours: "10:00 AM - 6:00 PM, Monday to Friday",
+  website: "https://pune.nfsu.ac.in",
+  mapUrl: "https://www.google.com/maps/search/?api=1&query=Central+Forensic+Science+Laboratory+Talegaon+MIDC+Pune",
+  hq: { phone: "(079) 239 77100", email: "info@nfsu.ac.in", website: "https://www.nfsu.ac.in" },
+};

@@ -3,9 +3,9 @@ import { useParams, useNavigate, Link } from "react-router-dom";
 import { z } from "zod";
 import { toast } from "sonner";
 import { ChevronLeft, ChevronRight, Loader2, Send, CheckCircle2, Pencil, CloudOff, AlertTriangle, PlayCircle } from "lucide-react";
-import { courseBySlug } from "@/data/seed";
+import { courseBySlug, programMeta } from "@/data/seed";
+import { coursePhoto } from "@/data/photos";
 import { programFor, QUALIFICATIONS } from "@/data/programs";
-import { CourseThumb } from "@/components/course/CourseThumb";
 import { ApplicationStepper } from "@/components/application/ApplicationStepper";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { NotFound } from "@/features/misc/NotFound";
 import { useAuth } from "@/context/AuthContext";
 import { isEnrolled } from "@/lib/learningStore";
@@ -23,7 +22,7 @@ import {
 import { formatDate } from "@/lib/format";
 import { cn } from "@/components/ui/utils";
 
-const FORM_STEPS = ["Personal details", "Education", "Review & submit"];
+const FORM_STEPS = ["About you", "Education", "Review"];
 
 const GENDERS = [
   { id: "female", label: "Female" },
@@ -42,11 +41,11 @@ function age(dob) {
 const personalSchema = z.object({
   fullName: z.string().trim().min(3, "Enter your full name as it appears on your ID"),
   dob: z.string().min(1, "Enter your date of birth").refine((v) => age(v) >= 16 && age(v) <= 100, "You must be at least 16 years old"),
-  gender: z.string().min(1, "Choose an option"),
+  gender: z.string().min(1, "Choose one"),
   phone: z.string().trim().regex(/^\+?[0-9 ]{8,15}$/, "Enter a valid phone number"),
   city: z.string().trim().min(2, "Enter your city"),
-  state: z.string().trim().min(2, "Enter your state or region"),
-  country: z.string().trim().min(2, "Enter your country"),
+  state: z.string().trim().min(2, "Enter your state"),
+  country: z.string().trim().min(2),
 });
 
 const thisYear = new Date().getFullYear();
@@ -56,7 +55,7 @@ const educationSchema = z.object({
   field: z.string().trim().min(2, "Enter your subject or stream"),
   year: z.string().regex(/^\d{4}$/, "Enter a four-digit year").refine((v) => Number(v) >= 1960 && Number(v) <= thisYear + 1, `Enter a year between 1960 and ${thisYear + 1}`),
   score: z.string().refine((v) => v !== "" && Number(v) >= 0 && Number(v) <= 100, "Enter a percentage between 0 and 100"),
-  statement: z.string().trim().min(30, "Write at least 30 characters").max(600, "Keep it under 600 characters"),
+  statement: z.string().trim().max(600, "Keep it under 600 characters").optional().or(z.literal("")),
 });
 
 const EMPTY_PERSONAL = { fullName: "", dob: "", gender: "", phone: "", city: "", state: "", country: "India" };
@@ -92,8 +91,7 @@ export function ApplicationForm() {
   const [errors, setErrors] = useState({});
   const [confirmed, setConfirmed] = useState(false);
   const [saveState, setSaveState] = useState(startFresh ? "idle" : "saved"); // idle | saving | saved | error
-  const [savedAt, setSavedAt] = useState(startFresh ? null : existing?.updatedAt);
-  const [submitting, setSubmitting] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
   const dirty = useRef(false);
 
   // Autosave the draft shortly after the applicant stops typing.
@@ -103,7 +101,6 @@ export function ApplicationForm() {
     const t = setTimeout(() => {
       try {
         saveDraft(user?.uid, course.id, form);
-        setSavedAt(Date.now());
         setSaveState("saved");
       } catch {
         setSaveState("error");
@@ -192,73 +189,67 @@ export function ApplicationForm() {
 
   return (
     <Page course={course}>
-      <ApplicationStepper app={startFresh ? null : existing} course={course} hideAction />
-
       {existing?.status === STATUS.REJECTED && (
-        <Notice tone="destructive">Your previous application was not approved{existing.review?.note ? `: ${existing.review.note}` : "."} You can apply again below.</Notice>
+        <Notice tone="destructive">Your previous application wasn't approved{existing.review?.note ? `: ${existing.review.note}` : "."} You can apply again.</Notice>
       )}
       {existing?.status === STATUS.CHANGES_REQUESTED && (
-        <Notice tone="warning"><span className="font-medium">The admissions team asked for changes:</span> {existing.review?.note}</Notice>
+        <Notice tone="warning"><span className="font-medium">Changes requested:</span> {existing.review?.note}</Notice>
       )}
 
-      <Card className="mt-6">
-        <CardContent className="p-4 sm:p-6">
-          {/* Form progress */}
-          <div className="flex items-center justify-between gap-3">
-            <ol className="flex flex-1 gap-1.5" aria-label="Form steps">
-              {FORM_STEPS.map((label, i) => (
-                <li key={label} className="flex-1">
-                  <div className={cn("h-1.5 rounded-full", i <= step ? "bg-primary" : "bg-muted")} />
-                  <p className={cn("mt-1.5 hidden text-xs sm:block", i === step ? "font-medium text-foreground" : "text-muted-foreground")}>{label}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-semibold tracking-tight">
-              <span className="text-muted-foreground sm:hidden">{step + 1}/3 · </span>{FORM_STEPS[step]}
-            </h2>
-            <SaveIndicator state={saveState} at={savedAt} />
-          </div>
+      <ol className="mt-6 grid grid-cols-3 gap-2" aria-label="Form steps">
+        {FORM_STEPS.map((label, i) => (
+          <li key={label}>
+            <div className={cn("h-1 rounded-full", i <= step ? "bg-primary" : "bg-border")} />
+            <p className={cn("mt-2 text-xs", i === step ? "font-medium text-foreground" : "text-muted-foreground")}>
+              <span className="tabular-nums">{i + 1}.</span> {label}
+            </p>
+          </li>
+        ))}
+      </ol>
 
-          <div className="mt-5">
-            {step === 0 && <PersonalStep form={form.personal} errors={errors} set={(k, v) => set("personal", k, v)} />}
-            {step === 1 && <EducationStep form={form.education} errors={errors} set={(k, v) => set("education", k, v)} />}
-            {step === 2 && (
-              <ReviewStep form={form} course={course} program={program} onEdit={setStep} confirmed={confirmed} setConfirmed={setConfirmed} />
-            )}
-          </div>
-
-          <div className="mt-8 flex flex-col-reverse gap-3 border-t border-border pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <Button variant="outline" disabled={step === 0 || submitting} onClick={() => setStep((s) => s - 1)}>
-              <ChevronLeft className="size-4" /> Back
-            </Button>
-            {step < 2 ? (
-              <Button onClick={goNext}>Save & continue <ChevronRight className="size-4" /></Button>
-            ) : (
-              <Button onClick={submit} disabled={!confirmed || submitting} size="lg">
-                {submitting ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
-                {existing?.status === STATUS.CHANGES_REQUESTED ? "Resubmit application" : "Submit application"}
-              </Button>
-            )}
-          </div>
+      <Card className="mt-5">
+        <CardContent className="p-5 sm:p-7">
+          {step === 0 && <PersonalStep form={form.personal} errors={errors} set={(k, v) => set("personal", k, v)} />}
+          {step === 1 && <EducationStep form={form.education} errors={errors} set={(k, v) => set("education", k, v)} />}
+          {step === 2 && (
+            <ReviewStep form={form} course={course} program={program} onEdit={setStep} confirmed={confirmed} setConfirmed={setConfirmed} />
+          )}
         </CardContent>
       </Card>
+
+      <div className="sticky bottom-0 z-20 -mx-4 mt-6 flex items-center gap-3 border-t border-border bg-background/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
+        {step > 0 && (
+          <Button variant="ghost" disabled={submitting} onClick={() => setStep((s) => s - 1)}>
+            <ChevronLeft className="size-4" /> Back
+          </Button>
+        )}
+        <SaveIndicator state={saveState} />
+        <div className="ml-auto">
+          {step < 2 ? (
+            <Button onClick={goNext} size="lg">Continue <ChevronRight className="size-4" /></Button>
+          ) : (
+            <Button onClick={submit} disabled={!confirmed || submitting} size="lg">
+              {submitting ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
+              {existing?.status === STATUS.CHANGES_REQUESTED ? "Resubmit" : "Submit application"}
+            </Button>
+          )}
+        </div>
+      </div>
     </Page>
   );
 }
 
 function Page({ course, children }) {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
-      <Button asChild variant="ghost" size="sm" className="mb-3 text-muted-foreground">
-        <Link to={`/courses/${course.slug}`}><ChevronLeft className="size-4" /> Back to programme</Link>
-      </Button>
-      <div className="mb-5 flex items-center gap-4">
-        <div className="hidden w-28 shrink-0 overflow-hidden rounded-md sm:block"><CourseThumb course={course} compact /></div>
+    <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6 sm:py-10">
+      <Link to={`/courses/${course.slug}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <ChevronLeft className="size-4" /> {course.title}
+      </Link>
+      <div className="mt-4 flex items-center gap-4">
+        {coursePhoto(course) && <img src={coursePhoto(course).src} alt="" className="size-16 shrink-0 rounded-lg object-cover sm:size-20" />}
         <div className="min-w-0">
-          <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Application</p>
-          <h1 className="font-display text-xl font-semibold leading-snug tracking-tight sm:text-2xl">{course.title}</h1>
+          <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">Your application</h1>
+          <p className="truncate text-sm text-muted-foreground">{programMeta(course).type} · {programMeta(course).mode}</p>
         </div>
       </div>
       {children}
@@ -275,11 +266,37 @@ function Notice({ tone, children }) {
   );
 }
 
-function SaveIndicator({ state, at }) {
-  if (state === "saving") return <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><Loader2 className="size-3.5 animate-spin" /> Saving draft…</span>;
-  if (state === "error") return <span className="inline-flex items-center gap-1.5 text-xs text-destructive"><CloudOff className="size-3.5" /> Couldn't save draft</span>;
-  if (state === "saved" && at) return <span className="inline-flex items-center gap-1.5 text-xs text-success"><CheckCircle2 className="size-3.5" /> Draft saved {formatDate(at, { hour: "numeric", minute: "2-digit" })}</span>;
-  return <span className="text-xs text-muted-foreground">Drafts save automatically</span>;
+function SaveIndicator({ state }) {
+  if (state === "saving") return <span className="text-xs text-muted-foreground">Saving…</span>;
+  if (state === "error") return <span className="inline-flex items-center gap-1 text-xs text-destructive"><CloudOff className="size-3.5" /> Not saved</span>;
+  if (state === "saved") return <span className="inline-flex items-center gap-1 text-xs text-muted-foreground"><CheckCircle2 className="size-3.5 text-success" /> Saved</span>;
+  return null;
+}
+
+/** Pill choices - quicker than a dropdown for a handful of options. */
+function Choice({ label, value, onChange, options, error }) {
+  return (
+    <fieldset className="space-y-2">
+      <legend className="text-sm font-medium">{label}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => (
+          <button
+            key={o.id}
+            type="button"
+            aria-pressed={value === o.id}
+            onClick={() => onChange(o.id)}
+            className={cn(
+              "rounded-full border px-3.5 py-1.5 text-sm transition-colors",
+              value === o.id ? "border-primary bg-primary text-primary-foreground" : "border-border hover:border-foreground/30",
+            )}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+      {error && <p className="text-xs text-destructive" role="alert">{error}</p>}
+    </fieldset>
+  );
 }
 
 function Field({ id, label, error, hint, children, className }) {
@@ -300,48 +317,33 @@ function TextField({ id, label, value, onChange, error, hint, className, ...rest
   );
 }
 
-function SelectField({ id, label, value, onChange, error, options, placeholder }) {
-  return (
-    <Field id={id} label={label} error={error}>
-      <Select value={value || undefined} onValueChange={onChange}>
-        <SelectTrigger id={id} aria-invalid={Boolean(error)} className="h-10 w-full"><SelectValue placeholder={placeholder} /></SelectTrigger>
-        <SelectContent>
-          {options.map((o) => <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>)}
-        </SelectContent>
-      </Select>
-    </Field>
-  );
-}
-
 function PersonalStep({ form, errors, set }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-5 sm:grid-cols-2">
       <TextField id="fullName" label="Full name" value={form.fullName} onChange={(v) => set("fullName", v)} error={errors.fullName} autoComplete="name" className="sm:col-span-2" />
-      <TextField id="email" label="Email" value={form.email} onChange={() => {}} readOnly disabled hint="From your account" />
-      <TextField id="phone" label="Phone" value={form.phone} onChange={(v) => set("phone", v)} error={errors.phone} inputMode="tel" hint="Prototype - a dummy number is fine" />
+      <TextField id="phone" label="Mobile number" value={form.phone} onChange={(v) => set("phone", v)} error={errors.phone} inputMode="tel" autoComplete="tel" placeholder="98765 43210" />
       <TextField id="dob" label="Date of birth" type="date" value={form.dob} onChange={(v) => set("dob", v)} error={errors.dob} />
-      <SelectField id="gender" label="Gender" value={form.gender} onChange={(v) => set("gender", v)} error={errors.gender} options={GENDERS} placeholder="Choose…" />
       <TextField id="city" label="City" value={form.city} onChange={(v) => set("city", v)} error={errors.city} autoComplete="address-level2" />
-      <TextField id="state" label="State / region" value={form.state} onChange={(v) => set("state", v)} error={errors.state} autoComplete="address-level1" />
-      <TextField id="country" label="Country" value={form.country} onChange={(v) => set("country", v)} error={errors.country} autoComplete="country-name" />
+      <TextField id="state" label="State" value={form.state} onChange={(v) => set("state", v)} error={errors.state} autoComplete="address-level1" />
+      <div className="sm:col-span-2">
+        <Choice label="Gender" value={form.gender} onChange={(v) => set("gender", v)} options={GENDERS} error={errors.gender} />
+      </div>
     </div>
   );
 }
 
 function EducationStep({ form, errors, set }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-5 sm:grid-cols-2">
       <div className="sm:col-span-2">
-        <SelectField id="qualification" label="Highest qualification" value={form.qualification} onChange={(v) => set("qualification", v)} error={errors.qualification} options={QUALIFICATIONS} placeholder="Choose…" />
+        <Choice label="Highest qualification" value={form.qualification} onChange={(v) => set("qualification", v)} options={QUALIFICATIONS} error={errors.qualification} />
       </div>
-      <TextField id="institution" label="School / college / university" value={form.institution} onChange={(v) => set("institution", v)} error={errors.institution} className="sm:col-span-2" />
-      <TextField id="field" label="Subject or stream" value={form.field} onChange={(v) => set("field", v)} error={errors.field} />
-      <div className="grid grid-cols-2 gap-4">
-        <TextField id="year" label="Year completed" value={form.year} onChange={(v) => set("year", v.replace(/\D/g, "").slice(0, 4))} error={errors.year} inputMode="numeric" placeholder="2024" />
-        <TextField id="score" label="Score (%)" value={form.score} onChange={(v) => set("score", v.replace(/[^\d.]/g, "").slice(0, 5))} error={errors.score} inputMode="decimal" placeholder="72" />
-      </div>
-      <Field id="statement" label="Why do you want to join this programme?" error={errors.statement} hint={`${(form.statement || "").trim().length}/600 · at least 30 characters`} className="sm:col-span-2">
-        <Textarea id="statement" rows={4} value={form.statement || ""} onChange={(e) => set("statement", e.target.value)} aria-invalid={Boolean(errors.statement)} />
+      <TextField id="institution" label="College or university" value={form.institution} onChange={(v) => set("institution", v)} error={errors.institution} className="sm:col-span-2" />
+      <TextField id="field" label="Subject" value={form.field} onChange={(v) => set("field", v)} error={errors.field} placeholder="e.g. B.Sc. Chemistry" className="sm:col-span-2" />
+      <TextField id="year" label="Year completed" value={form.year} onChange={(v) => set("year", v.replace(/\D/g, "").slice(0, 4))} error={errors.year} inputMode="numeric" placeholder="2024" />
+      <TextField id="score" label="Score (%)" value={form.score} onChange={(v) => set("score", v.replace(/[^\d.]/g, "").slice(0, 5))} error={errors.score} inputMode="decimal" placeholder="72" />
+      <Field id="statement" label="Why this programme? (optional)" error={errors.statement} className="sm:col-span-2">
+        <Textarea id="statement" rows={3} value={form.statement || ""} onChange={(e) => set("statement", e.target.value)} aria-invalid={Boolean(errors.statement)} placeholder="A sentence or two is enough." />
       </Field>
     </div>
   );
@@ -351,43 +353,38 @@ function ReviewStep({ form, course, program, onEdit, confirmed, setConfirmed }) 
   const p = form.personal;
   const e = form.education;
   const qual = QUALIFICATIONS.find((q) => q.id === e.qualification)?.label;
-  const gender = GENDERS.find((g) => g.id === p.gender)?.label;
   return (
     <div className="space-y-5">
-      <Summary title="Programme" rows={[["Course", course.title], ["Fee", program.free ? "Free" : `₹${program.fee.toLocaleString("en-IN")} - payable after approval`]]} />
-      <Summary title="Personal details" onEdit={() => onEdit(0)} rows={[
-        ["Full name", p.fullName], ["Email", p.email], ["Phone", p.phone], ["Date of birth", p.dob ? formatDate(p.dob) : ""],
-        ["Gender", gender], ["Location", [p.city, p.state, p.country].filter(Boolean).join(", ")],
+      <div className="flex items-baseline justify-between gap-4 rounded-md bg-secondary/60 px-4 py-3 text-sm">
+        <span className="font-medium">{course.title}</span>
+        <span className="shrink-0 text-muted-foreground">{program.free ? "Free" : `₹${program.fee.toLocaleString("en-IN")} after approval`}</span>
+      </div>
+      <Summary title="About you" onEdit={() => onEdit(0)} rows={[
+        ["Name", p.fullName], ["Email", p.email], ["Mobile", p.phone], ["Born", p.dob ? formatDate(p.dob) : ""],
+        ["Lives in", [p.city, p.state].filter(Boolean).join(", ")],
       ]} />
       <Summary title="Education" onEdit={() => onEdit(1)} rows={[
-        ["Qualification", qual], ["Institution", e.institution], ["Subject", e.field], ["Year · score", [e.year, e.score && `${e.score}%`].filter(Boolean).join(" · ")],
-        ["Statement", e.statement],
+        ["Qualification", qual], ["From", e.institution], ["Subject", e.field], ["Year · score", [e.year, e.score && `${e.score}%`].filter(Boolean).join(" · ")],
       ]} />
-      <div className="rounded-lg border border-border bg-muted/40 p-4">
-        <p className="text-sm font-medium">Eligibility</p>
-        <ul className="mt-2 space-y-1 text-sm text-muted-foreground">
-          {program.eligibility.map((x) => <li key={x}>· {x}</li>)}
-        </ul>
-        <label className="mt-4 flex cursor-pointer items-start gap-2.5 text-sm">
-          <Checkbox checked={confirmed} onCheckedChange={(v) => setConfirmed(v === true)} className="mt-0.5" />
-          I confirm these details are correct and I meet the eligibility criteria.
-        </label>
-      </div>
-      <p className="text-xs text-muted-foreground">After you submit, you'll verify your identity (simulated in this prototype).</p>
+      <label className="flex cursor-pointer items-start gap-3 rounded-md border border-border p-4 text-sm">
+        <Checkbox checked={confirmed} onCheckedChange={(v) => setConfirmed(v === true)} className="mt-0.5" />
+        <span>These details are correct and I meet the <a href={`/courses/${course.slug}#eligibility`} target="_blank" rel="noreferrer" className="text-primary underline-offset-2 hover:underline">eligibility</a>.</span>
+      </label>
+      <p className="text-xs text-muted-foreground">Next, you'll confirm your identity. It takes under a minute.</p>
     </div>
   );
 }
 
 function Summary({ title, rows, onEdit }) {
   return (
-    <div className="rounded-lg border border-border">
-      <div className="flex items-center justify-between border-b border-border px-4 py-2.5">
-        <p className="text-sm font-medium">{title}</p>
-        {onEdit && <Button variant="ghost" size="sm" onClick={onEdit}><Pencil className="size-3.5" /> Edit</Button>}
+    <div>
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-semibold">{title}</p>
+        <button type="button" onClick={onEdit} className="inline-flex items-center gap-1 text-sm text-primary hover:underline"><Pencil className="size-3.5" /> Edit</button>
       </div>
-      <dl className="divide-y divide-border text-sm">
+      <dl className="mt-2 divide-y divide-border rounded-md border border-border text-sm">
         {rows.map(([k, v]) => (
-          <div key={k} className="grid gap-1 px-4 py-2.5 sm:grid-cols-[140px_1fr]">
+          <div key={k} className="grid grid-cols-[110px_1fr] gap-3 px-4 py-2.5">
             <dt className="text-muted-foreground">{k}</dt>
             <dd className={cn("break-words", !v && "text-destructive")}>{v || "Missing"}</dd>
           </div>

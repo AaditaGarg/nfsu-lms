@@ -1,24 +1,27 @@
 import { Link } from "react-router-dom";
 import { ShieldCheck, Award, Trophy, ArrowLeft } from "lucide-react";
 import { Logo } from "@/components/brand/Logo";
+import { PHOTOS } from "@/data/photos";
 
 const POINTS = [
-  { icon: ShieldCheck, text: "Learn from NFSU faculty with hands-on labs" },
-  { icon: Award, text: "Earn branded, verifiable certificates" },
-  { icon: Trophy, text: "Compete in national CTFs and hackathons" },
+  { icon: ShieldCheck, text: "Programmes taught with CFSL Pune scientists" },
+  { icon: Award, text: "Certificates anyone can verify" },
+  { icon: Trophy, text: "Sign in with an email code - no password" },
 ];
 
 export function AuthShell({ title, subtitle, children, footer }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
       {/* Institutional panel */}
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-sidebar p-12 text-sidebar-foreground lg:flex bg-grid">
-        <Link to="/" aria-label="NFSU LMS home">
+      <div className="relative hidden flex-col justify-between overflow-hidden bg-sidebar p-12 text-sidebar-foreground lg:flex">
+        <img src={PHOTOS.hero.src} alt="" className="absolute inset-0 size-full object-cover opacity-25" />
+        <div className="absolute inset-0 bg-gradient-to-t from-sidebar via-sidebar/80 to-sidebar/40" />
+        <Link to="/" aria-label="NFSU LMS home" className="relative">
           <Logo tone="onDark" />
         </Link>
-        <div className="max-w-md">
+        <div className="relative max-w-md">
           <h2 className="font-display text-3xl font-semibold leading-tight text-white">
-            The digital campus of the National Forensic Sciences University.
+            NFSU Pune Campus admissions and learning.
           </h2>
           <ul className="mt-8 space-y-4">
             {POINTS.map(({ icon: Icon, text }) => (
@@ -31,7 +34,7 @@ export function AuthShell({ title, subtitle, children, footer }) {
             ))}
           </ul>
         </div>
-        <p className="text-xs text-white/40">Institution of National Importance · Pilot at NFSU Goa Campus</p>
+        <p className="relative text-xs text-white/50">Institution of National Importance · NFSU Pune Campus</p>
       </div>
 
       {/* Form */}

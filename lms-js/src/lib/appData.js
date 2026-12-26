@@ -54,7 +54,7 @@ function learningSeed() {
     id: c.id,
     courseId: COURSES.find((x) => x.title === c.courseTitle)?.id || "cyber-law-evidence",
     courseTitle: c.courseTitle, holder: "Aarav Mehta", grade: c.grade, score: c.score,
-    issuedAt: c.issuedAt, campus: "NFSU Goa Campus",
+    issuedAt: c.issuedAt, campus: "NFSU Pune Campus",
   }));
   return { [uid]: { enrollments, progress, certificates, attempts: {} } };
 }

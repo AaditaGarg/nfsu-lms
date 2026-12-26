@@ -34,16 +34,11 @@ export function ApplyAction({ course }) {
         ) : (
           <>
             <span className="font-display text-3xl font-semibold tracking-tight tabular-nums">{formatMoney(program.fee)}</span>
-            {course.priceOriginal > course.price && (
-              <>
-                <span className="text-muted-foreground line-through tabular-nums">{formatMoney(course.priceOriginal)}</span>
-                <Badge variant="gold" className="ml-auto">{Math.round((1 - course.price / course.priceOriginal) * 100)}% off</Badge>
-              </>
-            )}
           </>
         )}
       </div>
       <p className="mt-1 text-xs text-muted-foreground">{program.free ? "No payment needed - apply to join." : "Paid only after your application is approved."}</p>
+      {program.feeNote && <p className="mt-1 text-xs text-muted-foreground">{program.feeNote}</p>}
 
       {app && (
         <div className="mt-4 flex items-center gap-2 text-sm">

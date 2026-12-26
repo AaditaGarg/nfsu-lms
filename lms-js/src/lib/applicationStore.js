@@ -68,7 +68,7 @@ function seed() {
     applications: [
       {
         id: "APP-2026-0101", uid: "dummy-ishita", courseId: "dfir-essentials", status: STATUS.UNDER_REVIEW,
-        personal: person("Ishita Rane (dummy)", "Panaji", "Goa", "ishita.dummy@example.com"),
+        personal: person("Ishita Rane (dummy)", "Pune", "Maharashtra", "ishita.dummy@example.com"),
         education: edu("bachelors", "Sample College of Science", "Computer Science", "2023", "78",
           "I want to move from IT support into incident response and evidence handling."),
         idCheck: verified(now - 2 * DAY),

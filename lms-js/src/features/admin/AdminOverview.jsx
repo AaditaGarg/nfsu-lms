@@ -16,7 +16,7 @@ export function AdminOverview() {
     <div className="space-y-8">
       <header>
         <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">Admin Overview</h1>
-        <p className="mt-1 text-muted-foreground">NFSU Goa Campus · platform health at a glance.</p>
+        <p className="mt-1 text-muted-foreground">NFSU Pune Campus · platform health at a glance.</p>
       </header>
 
       {/* Six across only from 2xl up - at xl the cards get too narrow for a

@@ -158,7 +158,7 @@ const SEQ_KEY = "nfsu-cert-seq";
 export function nextCertificateId() {
   const n = (Number(localStorage.getItem(SEQ_KEY) || "4821") + 1);
   localStorage.setItem(SEQ_KEY, String(n));
-  return `NFSU-GOA-2026-${String(n).padStart(6, "0")}`;
+  return `NFSU-PUNE-2026-${String(n).padStart(6, "0")}`;
 }
 
 /** Reactive hook - re-renders when the store changes. */

@@ -47,6 +47,26 @@ const OVERRIDES = {
       "Working knowledge of at least one programming language",
     ],
   },
+  "pgpd-crime-scene": {
+    eligibility: [
+      "Bachelor's degree in science, forensic science or a related field",
+      "Police, CFSL and laboratory staff are welcome to apply",
+    ],
+    reviewTime: "5–7 working days",
+  },
+  "pgd-cyber-security": {
+    eligibility: [
+      "Bachelor's degree in computing, IT, engineering or science",
+      "Basic networking knowledge helps",
+    ],
+    reviewTime: "5–7 working days",
+  },
+  "pgd-dna-csm": {
+    eligibility: [
+      "Bachelor's degree in life sciences, biotechnology or forensic science",
+    ],
+    reviewTime: "5–7 working days",
+  },
   "fingerprint-analysis": {
     free: true,
     eligibility: [
@@ -66,5 +86,7 @@ export function programFor(course) {
     reviewTime: o.reviewTime || DEFAULTS.reviewTime,
     free,
     fee: free ? 0 : course.price,
+    // Pune programme names are official; their fee here is a placeholder.
+    feeNote: course.official ? "Indicative fee. Check the notified fee at pune.nfsu.ac.in." : null,
   };
 }

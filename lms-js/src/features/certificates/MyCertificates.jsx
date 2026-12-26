@@ -19,7 +19,7 @@ export function MyCertificates() {
     grade: c.grade,
     score: c.score,
     issuedAt: c.issuedAt,
-    campus: "NFSU Goa Campus",
+    campus: "NFSU Pune Campus",
   }));
   const issued = getCertificates(user?.uid);
   const map = new Map();

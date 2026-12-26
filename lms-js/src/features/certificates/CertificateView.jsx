@@ -7,15 +7,15 @@ import { findCertificateById } from "@/lib/learningStore";
 
 // Seed certificate (the demo learner's pre-existing one) so it resolves too.
 const SEED = {
-  "NFSU-GOA-2026-004821": {
-    id: "NFSU-GOA-2026-004821",
+  "NFSU-PUNE-2026-004821": {
+    id: "NFSU-PUNE-2026-004821",
     courseId: "cyber-law-evidence",
     courseTitle: "Cyber Law & Digital Evidence",
     holder: "Aarav Mehta",
     grade: "Distinction",
     score: 92,
     issuedAt: "2026-06-18",
-    campus: "NFSU Goa Campus",
+    campus: "NFSU Pune Campus",
   },
 };
 
